@@ -24,6 +24,14 @@ sys.path.insert(0, str(ROOT / "tests"))
 from synthetic import make_sample, make_sign_specs  # noqa: E402
 
 SHOTS = ROOT / "docs" / "screenshots"
+# speechSynthesis stand-in, installed before the app loads; %s = the voice list
+FAKE_SPEECH = """(() => {
+  const voices = %s;
+  window.__spoken = [];
+  window.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; } };
+  Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: {
+    getVoices: () => voices, cancel() {}, speak(u) { window.__spoken.push(u.text); }, addEventListener() {} } });
+})();"""
 VIEWPORTS = {"phone": (360, 640), "tablet": (768, 1024), "desktop": (1400, 900)}
 
 
@@ -91,6 +99,8 @@ def main():
         with sync_playwright() as pw:
             browser = pw.chromium.launch()
             ctx = browser.new_context(viewport={"width": 1400, "height": 900})
+            # same speech engine on every OS (CI's Linux Chromium has no voices): one voice, records what is said
+            ctx.add_init_script(FAKE_SPEECH % "[{name: 'Test voice', lang: 'en-IN', voiceURI: 'test'}]")
             page = ctx.new_page()
             errors = []
             page.on("pageerror", lambda e: errors.append(str(e)))
@@ -98,9 +108,18 @@ def main():
             page.goto(base + "/?nocam=1&nosw=1")
             page.wait_for_function("islApp.state.model.ready === true")
             page.evaluate("islApp.state.settings.raiseLine = 3; islApp.segmenter.opts.raiseLine = 3; islApp.state.settings.gapMs = 60000")
-            spoken = []
-            page.expose_function("recordSpeech", lambda t: spoken.append(t))
-            page.evaluate("islApp.speech.speak = (t) => { window.recordSpeech(t); return true; }; islApp.speech.available = () => true")
+            spoken = lambda: page.evaluate("window.__spoken")  # noqa: E731
+
+            # ---- speech without any installed voice: controls off, text-only note -------------------------
+            mute = browser.new_context()
+            mute.add_init_script(FAKE_SPEECH % "[]")
+            mp = mute.new_page()
+            mp.goto(base + "/?nocam=1&nosw=1")
+            mp.wait_for_function("document.getElementById('speechNote').textContent.length > 0")
+            check("no speech voices: speech controls disabled and explained, text still shown",
+                  mp.is_disabled("#setSpeak") and mp.is_disabled("#btnSpeak") and "No speech voices" in mp.inner_text("#speechNote"),
+                  mp.inner_text("#speechNote"))
+            mute.close()
 
             # ---- persistent disclaimer -------------------------------------------------------------
             foot = page.locator("footer.foot")
@@ -125,7 +144,8 @@ def main():
             page.click("#btnFinish")
             page.wait_for_function("document.querySelectorAll('#history li:not(.muted)').length === 1")
             hist = page.locator("#history li").first.inner_text()
-            check("uncertain sign excluded from spoken output", len(spoken) == 1 and "b" not in spoken[0].lower().replace("sign a", ""), str(spoken))
+            said = spoken()
+            check("uncertain sign excluded from spoken output", len(said) == 1 and "b" not in said[0].lower().replace("sign a", ""), str(said))
             check("history marks the unsure sign with ?", "[unsure: Sign B?]" in hist, hist)
             page.evaluate("islApp.state.settings.reject = 1.01")
             page.click("summary:has-text('Settings')")                         # the option lives in Settings
@@ -139,7 +159,7 @@ def main():
                   and "frames" not in fails[0])
             page.uncheck("#setFailLog")
             page.click("#btnRepeat")
-            check("'Please repeat' shows and speaks a reply", "Please repeat" in page.inner_text("#replyBox") and "Please repeat" in spoken[-1])
+            check("'Please repeat' shows and speaks a reply", "Please repeat" in page.inner_text("#replyBox") and "Please repeat" in spoken()[-1])
             page.evaluate("islApp.loadModel()")                                 # back to the server's thresholds
 
             # ---- vocabulary view & scenarios ------------------------------------------------------------
