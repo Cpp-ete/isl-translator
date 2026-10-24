@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ISL Translator</title>
+  <meta name="description" content="Assistive Indian Sign Language to English aid for the signs it has been taught.">
+  <meta name="theme-color" content="#4f46e5">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="/icons/icon-192.png">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="brand"><span class="logo" aria-hidden="true">&#9995;</span> ISL Translator <small>assistive sign &rarr; text aid</small></div>
+  <div class="pills" role="status" aria-live="polite">
+    <span class="pill" id="pillCam">Camera: off</span>
+    <span class="pill" id="pillHands">Hands: &ndash;</span>
+    <span class="pill" id="pillModel">Model: &ndash;</span>
+    <span class="pill dim" id="pillFps"></span>
+  </div>
+  <div class="display-opts">
+    <button id="btnLarge" class="btn tiny" aria-pressed="false" title="Larger text">A+ Large text</button>
+    <button id="btnContrast" class="btn tiny" aria-pressed="false" title="High-contrast colours">High contrast</button>
+    <button id="btnTour" class="btn tiny" title="Show the 3-step introduction again">Help</button>
+  </div>
+</header>
+
+<main class="layout" id="main" tabindex="-1">
+  <!-- camera -->
+  <section class="card cam-card" aria-label="Camera">
+    <div class="video-wrap">
+      <video id="video" playsinline muted aria-label="Camera preview"></video>
+      <canvas id="overlay" aria-hidden="true"></canvas>
+      <div id="camMsg" class="cam-msg hidden" aria-live="assertive"></div>
+      <div id="segChip" class="seg-chip" role="status" aria-live="polite">Camera off</div>
+    </div>
+    <div class="cam-actions">
+      <button id="btnCamera" class="btn primary">Start camera</button>
+      <button id="btnEndSign" class="btn" title="Finish the sign you are making (Space bar)">End sign now (Space)</button>
+      <button id="btnCamCheck" class="btn">Check camera setup</button>
+      <span id="camStatus" class="muted" role="status"></span>
+    </div>
+    <ul id="camCheck" class="checklist hidden" aria-live="polite" aria-label="Camera setup check"></ul>
+    <div id="camError" class="error hidden" role="alert"></div>
+    <p class="tip">
+      Face the camera with your head and shoulders in view. Raise your hands to sign,
+      then <b>lower them or hold still for a moment</b> &ndash; that is how the app knows a sign ended. You can also press <b>Space</b>.
+    </p>
+  </section>
+
+  <section class="panel">
+    <div class="tabs" role="tablist" aria-label="Sections">
+      <button class="tab active" role="tab" id="t-translate" aria-selected="true" aria-controls="tab-translate" data-tab="translate">Translate</button>
+      <button class="tab" role="tab" id="t-sign" aria-selected="false" aria-controls="tab-sign" data-tab="sign" tabindex="-1">Text &rarr; Sign</button>
+      <button class="tab" role="tab" id="t-vocab" aria-selected="false" aria-controls="tab-vocab" data-tab="vocab" tabindex="-1">Vocabulary</button>
+      <button class="tab" role="tab" id="t-teach" aria-selected="false" aria-controls="tab-teach" data-tab="teach" tabindex="-1">Teach &amp; Train</button>
+      <button class="tab" role="tab" id="t-session" aria-selected="false" aria-controls="tab-session" data-tab="session" tabindex="-1">Record signers</button>
+    </div>
+
+    <!-- TRANSLATE -->
+    <div id="tab-translate" class="tabbody" role="tabpanel" aria-labelledby="t-translate">
+      <div id="modelHint" class="card start hidden">
+        <h2 class="label">Getting started</h2>
+        <ol id="checklist" class="checklist"></ol>
+      </div>
+
+      <div class="card">
+        <h2 class="label">Translation</h2>
+        <div id="sentenceLive" class="sentence empty" aria-live="polite">Start signing&hellip;</div>
+        <div id="sentenceMethod" class="muted small"></div>
+        <div id="uncertainNote" class="muted small hidden"></div>
+        <div id="fixBox" class="fixbox hidden" role="dialog" aria-labelledby="fixTitle">
+          <div id="fixTitle" class="small"></div>
+          <div class="row"><label class="inline">Correct sign <select id="fixSel"></select></label>
+            <button id="fixLearn" class="btn tiny primary" title="Correct the word and add this signing as a training recording">Fix &amp; learn</button>
+            <button id="fixOnly" class="btn tiny">Fix only</button>
+            <button id="fixRemove" class="btn tiny danger">Remove</button>
+            <button id="fixCancel" class="btn tiny ghost">Cancel</button></div>
+        </div>
+        <div id="chips" class="chips" role="group" aria-label="Recognised signs (select one to correct it)"></div>
+        <div class="legend muted small" aria-hidden="true"><span class="chip">confident</span> <span class="chip uncertain">uncertain ?</span> uncertain signs are not spoken</div>
+        <div class="row">
+          <button id="btnRepeat" class="btn primary" title="Shows and speaks: Sorry, please repeat that.">&#128260; Please repeat</button>
+          <button id="btnSpeak" class="btn">&#128266; Speak</button>
+          <button id="btnUndo" class="btn">Undo last</button>
+          <button id="btnFinish" class="btn">Finish sentence</button>
+          <button id="btnClear" class="btn ghost">Clear</button>
+        </div>
+        <div id="replyBox" class="reply hidden" role="status" aria-live="assertive"></div>
+      </div>
+
+      <div class="card">
+        <h2 class="label">Last recognised sign</h2>
+        <div id="lastResult" class="muted" aria-live="polite">Nothing yet.</div>
+        <div id="nmReadout" class="muted small"></div>
+      </div>
+
+      <div class="card">
+        <h2 class="label">Speech</h2>
+        <div class="row">
+          <label class="check"><input id="setSpeak" type="checkbox"> Speak finished sentences</label>
+          <label class="check"><input id="setSpeakUncertain" type="checkbox"> Also speak uncertain signs</label>
+        </div>
+        <div class="row">
+          <label class="inline">Language <select id="speechLang">
+            <option value="en-IN">English (India)</option><option value="en-GB">English (UK)</option>
+            <option value="en-US">English (US)</option><option value="hi-IN">Hindi voice</option></select></label>
+          <label class="inline">Voice <select id="speechVoice"><option value="">default</option></select></label>
+          <label class="inline">Speed <select id="speechRate"><option value="0.8">slow</option><option value="1" selected>normal</option><option value="1.2">fast</option></select></label>
+          <button id="btnSpeakLast" class="btn tiny">Speak last sentence</button>
+        </div>
+        <div id="speechNote" class="muted small"></div>
+      </div>
+
+      <div class="card">
+        <h2 class="label">Conversation</h2>
+        <div class="row"><button id="btnExportHistory" class="btn tiny">Download .txt</button>
+          <button id="btnClearHistory" class="btn tiny ghost">Clear history</button>
+          <span class="muted small">Saved on the server, survives restarts.</span></div>
+        <ol id="history" class="history"><li class="muted">Finished sentences appear here.</li></ol>
+      </div>
+
+      <details class="card settings">
+        <summary>Settings</summary>
+        <p class="muted small" id="thNote">Confidence cut-offs: defaults.</p>
+        <label>Confident from <b id="valThreshold">60%</b>
+          <input id="setThreshold" type="range" min="30" max="99" value="60"></label>
+        <label>Not understood below <b id="valReject">30%</b>
+          <input id="setReject" type="range" min="5" max="80" value="30"></label>
+        <label>Gap between best two guesses needed to be confident <b id="valMargin">10%</b>
+          <input id="setMargin" type="range" min="0" max="50" value="10"></label>
+        <label>Reject signs unlike anything taught (higher = more lenient) <b id="valNovel">2.5</b>
+          <input id="setNovel" type="range" min="10" max="41" value="25"></label>
+        <label>Pause that ends a word (hands held still) <b id="valStill">0.9 s</b>
+          <input id="setStill" type="range" min="4" max="25" value="9"></label>
+        <label>Pause that ends a sentence <b id="valGap">2.5 s</b>
+          <input id="setGap" type="range" min="10" max="60" value="25"></label>
+        <label>Hand-raise sensitivity <b id="valRaise">0.6</b>
+          <input id="setRaise" type="range" min="3" max="25" value="6"></label>
+        <label>Head shake / nod sensitivity <b id="valHead">100%</b>
+          <input id="setHead" type="range" min="40" max="250" value="100"></label>
+        <label>Eyebrow-raise threshold <b id="valBrow">0.22</b>
+          <input id="setBrow" type="range" min="8" max="60" value="22"></label>
+        <label>Fingerspelling hold time <b id="valHold">380 ms</b>
+          <input id="setHold" type="range" min="200" max="800" step="20" value="380"></label>
+        <div class="row"><button id="btnCalib" class="btn tiny primary">Calibrate head &amp; eyebrows</button>
+          <button id="btnCalibReset" class="btn tiny ghost">Reset</button><span id="calibNote" class="muted small"></span></div>
+        <div id="calibBox" class="fixbox hidden"><div id="calibPrompt" aria-live="polite"></div>
+          <div class="bar"><div id="calibBar" class="barfill ok" style="width:0"></div></div></div>
+        <label class="check"><input id="setSpell" type="checkbox"> Fingerspelling mode &ndash; hold each letter still (names, new words)</label>
+        <label class="check"><input id="setFace" type="checkbox"> Read eyebrows for questions (loads a face model)</label>
+        <label class="check"><input id="setAI" type="checkbox"> Polish grammar with AI<span id="aiNote" class="muted"></span></label>
+        <label class="check"><input id="setFailLog" type="checkbox"> Keep a log of signs it could not understand, on this computer (hand/arm landmarks only, never video)</label>
+        <div class="row"><button id="btnFailView" class="btn tiny">Show log</button><button id="btnFailClear" class="btn tiny ghost">Delete log</button></div>
+        <ul id="failList" class="small"></ul>
+        <div class="row"><button id="btnDiag" class="btn tiny">System check</button></div>
+        <ul id="diag" class="checklist"></ul>
+        <label class="check"><input id="setSkeleton" type="checkbox" checked> Show tracking overlay</label>
+      </details>
+    </div>
+
+    <!-- TEXT -> SIGN -->
+    <div id="tab-sign" class="tabbody hidden" role="tabpanel" aria-labelledby="t-sign">
+      <div class="card">
+        <h2 class="label">English &rarr; Indian Sign Language</h2>
+        <p class="muted small">Type (or speak) a sentence. It is converted to ISL order (time first, verb last, question word last,
+          no &ldquo;is/the&rdquo;) and each sign is replayed from recordings. Words with no taught sign are fingerspelled.</p>
+        <div class="row"><label for="signText" class="sr-only">Sentence to show in sign</label>
+          <textarea id="signText" rows="2" placeholder="e.g. Good morning, how are you?"></textarea></div>
+        <div class="row">
+          <button id="btnShowSigns" class="btn primary">Show signs</button>
+          <button id="btnMic" class="btn">&#127908; Dictate</button>
+          <button id="btnReplay" class="btn">Replay</button>
+          <label class="inline">Speed <select id="signSpeed"><option value="0.5">slow</option><option value="1" selected>normal</option><option value="1.5">fast</option></select></label>
+        </div>
+        <div id="signGloss" class="gloss" aria-live="polite"></div>
+        <div id="signNotes" class="muted small"></div>
+        <canvas id="signCanvas" width="640" height="420" class="signcanvas" role="img" aria-label="Sign animation"></canvas>
+        <div id="signCaption" class="muted small" aria-live="polite"></div>
+      </div>
+      <div class="card">
+        <h2 class="label">Phrase buttons for a setting</h2>
+        <div class="row"><label class="inline">Scenario <select id="scenarioSel"></select></label></div>
+        <p id="scenarioDesc" class="muted small"></p>
+        <div id="scenarioPhrases" class="phrases"></div>
+      </div>
+    </div>
+
+    <!-- VOCABULARY -->
+    <div id="tab-vocab" class="tabbody hidden" role="tabpanel" aria-labelledby="t-vocab">
+      <div class="card">
+        <h2 class="label">Signs this app can recognise</h2>
+        <p class="muted small">Only the signs below were in the last training run. <b>Anything else will not be recognised</b> &ndash;
+          it is either rejected (&ldquo;not understood&rdquo;) or mistaken for one of these. Fingerspelling covers the letters listed.</p>
+        <div class="row"><label class="inline">Search <input id="vocabFilter" placeholder="e.g. Monday"></label>
+          <span id="vocabSummary" class="muted small" role="status"></span></div>
+        <div id="vocabGroups"></div>
+      </div>
+    </div>
+
+    <!-- TEACH -->
+    <div id="tab-teach" class="tabbody hidden" role="tabpanel" aria-labelledby="t-teach">
+      <div class="card">
+        <h2 class="label">1 &middot; Signs &amp; recordings</h2>
+        <p class="muted small">
+          Pick a sign, press <b>Record</b>, wait for the countdown, then perform it repeatedly
+          (lower your hands between repetitions). Vary your distance and speed a little. Aim for 15&ndash;25 per sign.
+        </p>
+        <div class="row">
+          <label class="inline">Repetitions per round
+            <input id="recCount" type="number" min="1" max="50" value="10"></label>
+          <button id="btnQueue" class="btn primary" title="Record the ticked signs one after another">Record selected</button>
+          <button id="btnSelNone" class="btn ghost">Untick all</button>
+          <button id="btnSelNew" class="btn ghost">Tick signs without recordings</button>
+          <span id="queueInfo" class="muted small"></span>
+          <button id="btnStopRec" class="btn danger hidden">Stop recording</button>
+          <button id="btnUndoSample" class="btn hidden">Undo last sample</button>
+        </div>
+        <div class="row"><label class="inline">Signer tag <input id="signerName" placeholder="a nickname, not a real name (optional)" maxlength="40"></label>
+          <span class="muted small">Record with 2+ people to get an unseen-signer accuracy. For a pilot, use <b>Record signers</b> (with consent).</span></div>
+        <div class="row"><span class="muted small">Starter packs:</span><span id="packs" class="row"></span>
+          <label class="inline"><span class="sr-only">Search signs</span><input id="signFilter" placeholder="Search signs…" style="max-width:180px"></label></div>
+        <div id="signList" class="signlist"></div>
+
+        <form id="addForm" class="addform" aria-label="Add a sign">
+          <label class="sr-only" for="newLabel">New sign name</label>
+          <input id="newLabel" placeholder="New sign name, e.g. Water" required>
+          <label class="sr-only" for="newKind">Kind</label>
+          <select id="newKind">
+            <option value="phrase">phrase</option>
+            <option value="word">word</option>
+            <option value="digit">digit</option>
+            <option value="letter">letter (fingerspelled)</option>
+          </select>
+          <label class="sr-only" for="newPos">Part of speech</label>
+          <select id="newPos" title="Part of speech (helps word order)">
+            <option value="">part of speech…</option>
+            <option>pron</option><option>noun</option><option>verb</option><option>adj</option>
+            <option>time</option><option>wh</option><option>neg</option><option>modal</option><option>conj</option><option>prep</option><option>other</option>
+          </select>
+          <label class="check"><input id="newQuestion" type="checkbox"> question word</label>
+          <label class="sr-only" for="newText">Spoken text</label>
+          <input id="newText" placeholder="Spoken text (optional)">
+          <button class="btn" type="submit">Add sign</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2 class="label">2 &middot; Train</h2>
+        <div class="row">
+          <label class="inline">Augmentation
+            <select id="setAugment">
+              <option value="4">light</option>
+              <option value="10" selected>normal</option>
+              <option value="20">strong (few samples)</option>
+            </select></label>
+          <label class="check"><input id="setMirror" type="checkbox"> also learn mirrored (left-handed) signing</label>
+        </div>
+        <div class="row">
+          <button id="btnTrain" class="btn primary">Train model</button>
+          <span id="trainStage" class="muted" role="status"></span>
+        </div>
+        <div id="trainBarWrap" class="bar hidden"><div id="trainBar" class="barfill"></div></div>
+        <div id="report"></div>
+      </div>
+
+      <div class="card">
+        <h2 class="label">3 &middot; Dataset</h2>
+        <div class="row">
+          <a class="btn" href="/api/export" download>Export dataset (.zip)</a>
+          <label class="btn" title="Only for a .zip exported from this app">Import app export (.zip)<input id="importFile" type="file" accept=".zip" hidden></label>
+        </div>
+        <h3 class="label" style="margin-top:14px">Import videos or photos from a folder on this computer</h3>
+        <p class="muted small">For datasets such as INCLUDE (videos) or letter photos. Each sign needs its own folder; the folder just above a file is the sign's name.
+          Needs <code>pip install -r requirements-import.txt</code> once. Check the dataset's licence first.</p>
+        <div class="row">
+          <label class="sr-only" for="folderPath">Folder path</label>
+          <input id="folderPath" type="text" placeholder="C:\include   (paste the folder path)" style="flex:1;min-width:220px">
+          <label class="muted small">per sign <input id="folderMax" type="number" min="1" max="200" value="12" style="width:64px"></label>
+          <label class="muted small">dataset tag <input id="folderDataset" type="text" placeholder="e.g. include" style="width:110px" pattern="[a-z0-9:_-]+"></label>
+        </div>
+        <div class="row">
+          <button id="btnFolderCheck" class="btn">Check folder</button>
+          <button id="btnFolderImport" class="btn primary">Import folder</button>
+        </div>
+        <div id="folderStatus" class="muted small" role="status" aria-live="polite"></div>
+      </div>
+    </div>
+
+    <!-- RECORD SIGNERS (pilot data collection) -->
+    <div id="tab-session" class="tabbody hidden" role="tabpanel" aria-labelledby="t-session">
+      <div class="card">
+        <h2 class="label">1 &middot; Consent</h2>
+        <p class="muted small">Every signer gives consent before anything is recorded. Only hand, arm and face landmark numbers are stored &ndash; never video.
+          The signer gets a random ID instead of their name.</p>
+        <details id="consentBox"><summary>Read the consent text (version <span id="consentVer">?</span>)</summary>
+          <pre id="consentText" class="consent"></pre></details>
+        <div class="row">
+          <label class="inline">Age band <select id="sgAge"></select></label>
+          <label class="inline">Dominant hand <select id="sgHand"></select></label>
+          <label class="inline">Region <input id="sgRegion" maxlength="40" placeholder="e.g. Rajasthan (optional)"></label>
+        </div>
+        <label class="check hidden" id="sgGuardianRow"><input id="sgGuardian" type="checkbox"> A parent or guardian has also given consent</label>
+        <label class="check"><input id="sgConsent" type="checkbox"> The signer has read (or been shown in sign) the consent text and agrees</label>
+        <div class="row"><button id="btnNewSigner" class="btn primary">Create signer ID</button><span id="newSignerOut" class="small" role="status"></span></div>
+      </div>
+      <div class="card">
+        <h2 class="label">2 &middot; Session</h2>
+        <div class="row">
+          <label class="inline">Signer <select id="sesSigner"></select></label>
+          <label class="inline">Signs <select id="sesSigns">
+            <option value="model">all signs the model knows</option>
+            <option value="ticked">signs ticked in Teach &amp; Train</option>
+            <option value="needed">signs with fewer than 20 recordings</option></select></label>
+          <label class="inline">Takes per sign <input id="sesTakes" type="number" min="1" max="50" value="5"></label>
+          <button id="btnSesStart" class="btn primary">Start session</button>
+        </div>
+        <div class="row"><label class="inline">Resume <select id="sesResume"><option value="">–</option></select></label>
+          <button id="btnSesResume" class="btn">Resume</button></div>
+      </div>
+      <div class="card" id="sesBox" hidden>
+        <h2 class="label">3 &middot; Record</h2>
+        <div id="sesProgress" class="small" role="status" aria-live="polite"></div>
+        <div class="sentence" id="sesSign"></div>
+        <canvas id="sesCanvas" width="480" height="315" class="signcanvas" role="img" aria-label="Reference recording of the sign"></canvas>
+        <div class="row"><button id="btnSesRef" class="btn tiny">Replay reference</button>
+          <span class="muted small">The signer performs the sign after the reference; lower the hands to finish a take.</span></div>
+        <div id="sesTake" class="small" aria-live="polite">Waiting for a take…</div>
+        <div class="row">
+          <button id="btnTakeAccept" class="btn primary" disabled>Accept take</button>
+          <button id="btnTakeReject" class="btn danger" disabled>Reject take</button>
+          <button id="btnSesPrev" class="btn ghost">Previous sign</button>
+          <button id="btnSesNext" class="btn ghost">Skip sign</button>
+          <button id="btnSesStop" class="btn ghost">Pause session</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2 class="label">Withdraw a signer</h2>
+        <p class="muted small">Deletes every recording, session and log entry of that signer ID and retrains without them.</p>
+        <div class="row"><label class="inline">Signer ID <input id="wdId" placeholder="S-1a2b3c" pattern="S-[0-9a-f]{6}"></label>
+          <button id="btnWithdraw" class="btn danger">Withdraw and delete</button></div>
+        <div id="wdOut" class="small" role="status"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- first-run introduction (3 screens) -->
+<div id="onboard" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="obTitle">
+  <div class="modal-card">
+    <div class="ob-steps" aria-hidden="true"><span></span><span></span><span></span></div>
+    <h2 id="obTitle"></h2>
+    <div id="obBody"></div>
+    <ul id="obCheck" class="checklist"></ul>
+    <div class="row">
+      <button id="obBack" class="btn ghost">Back</button>
+      <button id="obNext" class="btn primary">Next</button>
+      <button id="obSkip" class="btn ghost">Skip introduction</button>
+    </div>
+  </div>
+</div>
+
+<!-- access code (only when the server requires one) -->
+<div id="login" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+  <form id="loginForm" class="modal-card">
+    <h2 id="loginTitle">Access code</h2>
+    <p class="muted small">This pilot is protected. Enter the access code you were given.</p>
+    <label class="inline">Code <input id="loginCode" type="password" autocomplete="current-password" required></label>
+    <div class="row"><button class="btn primary" type="submit">Continue</button><span id="loginErr" class="small" role="alert"></span></div>
+  </form>
+</div>
+
+<footer class="foot" role="contentinfo"><b>Assistive aid. Not a replacement for a qualified interpreter. Recognises only the signs it has been taught.</b></footer>
+<div id="toasts" class="toasts" role="status" aria-live="polite"></div>
+<script type="module" src="/js/main.js"></script>
+</body>
+</html>
