@@ -1,0 +1,12 @@
+data/
+backups/
+.venv/
+**/__pycache__
+*.pyc
+tests/
+docs/
+.git
+.github/
+frontend/models/*.task
+research/
+*.zip

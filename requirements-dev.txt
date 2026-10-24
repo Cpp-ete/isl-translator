@@ -1,0 +1,5 @@
+# test tools (CI and local): pytest + headless-browser tests + accessibility audit
+-r requirements.txt
+pytest>=8
+playwright>=1.45
+axe-playwright-python>=0.1.4

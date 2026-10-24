@@ -1,0 +1,48 @@
+# --- app data: recordings (landmarks), consent records, trained model, history - personal, never commit ---
+data/
+backups/
+*.part
+
+# --- environments, caches, tooling ---
+.venv/
+venv/
+node_modules/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+.env.*
+*.log
+
+# --- test scratch folders ---
+tests/_tmp_data/
+ci-audit-data/
+
+# --- downloaded at setup by scripts/download_models.py (large; Apache-2.0, Google MediaPipe) ---
+frontend/models/*.task
+frontend/vendor/mediapipe/wasm/*.wasm
+
+# --- datasets, media and landmark samples: never in the repository ---
+# real INCLUDE landmarks used by the local-only regression gate
+tests/fixtures/eval_fixture.json.gz
+include_merged/
+kaggle_letters/
+letters/
+archive/
+INCLUDE*/
+Greetings*/
+Days_and_Time*/
+Pronouns*/
+*.mp4
+*.MP4
+*.mov
+*.MOV
+*.avi
+*.mkv
+*.webm
+*.jpg
+*.jpeg
+*.JPG
+
+# --- packaged copies ---
+*.zip
