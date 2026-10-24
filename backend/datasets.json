@@ -1,0 +1,37 @@
+{
+  "include": {
+    "title": "INCLUDE - Indian Lexicon Sign Language Dataset (word-level videos)",
+    "licence": "CC BY 4.0",
+    "url": "https://zenodo.org/records/4010759",
+    "attribution": "A. Sridhar, R. G. Ganesan, P. Kumar, M. Khapra. INCLUDE: A Large Scale Dataset for Indian Sign Language Recognition. ACM Multimedia 2020.",
+    "notes": "Only landmark coordinates extracted from the videos are stored, never the videos."
+  },
+  "kaggle-isl-letters": {
+    "title": "Indian Sign Language letters and digits (photos, Kaggle download 'archive.zip', folder Indian/1-9, A-Z)",
+    "licence": "unknown - check before commercial use",
+    "url": "",
+    "attribution": "Unknown uploader. The exact Kaggle page was not recorded with the download; find it and record its licence here.",
+    "notes": "Only landmark coordinates extracted from the photos are stored, never the photos."
+  },
+  "recording:own": {
+    "title": "Recordings made in this app (Teach & Train)",
+    "licence": "owned by whoever recorded them",
+    "url": "",
+    "attribution": "",
+    "notes": "Landmarks only."
+  },
+  "recording:session": {
+    "title": "Consented recording sessions (Record signers mode)",
+    "licence": "per signer consent form (see data/signers.json for consent version and time)",
+    "url": "",
+    "attribution": "",
+    "notes": "Landmarks only. A signer can withdraw: all of their samples are deleted."
+  },
+  "correction": {
+    "title": "Corrections made with 'Fix & learn' while translating",
+    "licence": "owned by whoever signed them",
+    "url": "",
+    "attribution": "",
+    "notes": "Landmarks only."
+  }
+}
