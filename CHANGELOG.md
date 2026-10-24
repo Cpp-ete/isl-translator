@@ -1,0 +1,75 @@
+# Changelog
+
+## 2.0.0 - pilot-ready release (2026-10-24)
+
+### Data
+- Imported the INCLUDE Greetings, Pronouns and Days_and_Time categories (456 clips, 38 signs) and the Kaggle
+  ISL letters/digits photos (560 photos, 35 signs). See DATASET_REPORT.md.
+- `scripts/merge_parts.py`: merge datasets split into several zips/folders (no originals changed).
+- Importer: no duplicate samples when a folder is imported twice (tops a sign up instead); clips without a
+  visible hand are replaced by spare clips; parallel extraction (`--workers`); hand-detection confidence 0.3 for
+  dataset video (measured: 5/48 -> 47/48 frames with hands on a full-body clip); split folders
+  (`train/`, `test/`, `data/` ...) never become signs; signs reuse their starter-pack entry, so adding a pack
+  later does not duplicate "Sunday" or "Thank you"; the letter "I" and the pronoun "I" stay separate;
+  `--dataset` source tag; a `.zip` path gets a clear "unzip it first" error.
+- Every sample has provenance (`samples/_meta.json`: source, signer, file); licences per source in
+  `backend/datasets.json`; `scripts/licence_audit.py` fails on untagged samples; `scripts/data_card.py`.
+
+### Safety and honesty
+- Every recognised sign is *confident*, *uncertain* (greyed, "?", not spoken by default) or *not understood*;
+  cut-offs calibrated on held-out data by `scripts/evaluate.py --apply` (target false-reject rate < 5%).
+- "Please repeat" button (text + speech); persistent disclaimer footer; Vocabulary tab listing exactly the
+  signs the model knows; opt-in local log of failed recognitions (landmarks only, never video).
+
+### Usability and accessibility
+- Mobile-first layout (checked at 360x640, 768x1024, 1400x900), large-text and high-contrast modes, skip link,
+  keyboard-operable ARIA tabs, visible focus, axe-core audit with no serious/critical issues.
+- Speech: on/off, language, voice, speed, "speak last sentence"; graceful when no voices exist.
+- 3-screen first-run introduction with a live camera-setup check (lighting, distance, body, hands).
+- Scenario phrase buttons (hospital desk, bank, college office) that only use signs with recordings.
+- Installable PWA: manifest, icons, service worker (app shell offline; MediaPipe files cached after first use).
+
+### Consent and data collection
+- Consent screen with versioned text, pseudonymous signer IDs, optional age band / dominant hand / region,
+  guardian consent for under-18s.
+- "Record signers" mode: reference replay, operator accepts/rejects each take, resumable sessions.
+- Withdrawal deletes a signer's samples, sessions and log entries and retrains without them.
+
+### Backend and deployment
+- Optional access code / per-user tokens (constant-time check, lock-out after repeated failures).
+- Configuration via environment variables only; JSON request logs without personal data.
+- Request-size limits and strict validation of landmark frames (fuzz-tested: no 500s).
+- Daily backups with rotation (newest 7), `scripts/backup.py` / `scripts/restore.py`.
+- Production Dockerfile (non-root, health check, volumes) and compose file - **not built here (no Docker)**.
+- DEPLOY.md (free tier with HTTPS, college server behind Caddy/nginx), GitHub Actions workflow.
+
+### Evaluation
+- `scripts/evaluate.py`: held-out evaluation by signer, else by recording session, never by clip within a
+  group; top-1/top-3, macro-F1, per-sign F1, confusions, calibration; OOV and random-motion rejection; optional
+  1D-CNN comparison (separate, memory-limited run). EVAL_REPORT.md, reports/eval.json.
+- Measured (2026-10-25): 43.4% top-1 / 62.7% top-3 with whole INCLUDE recording sessions held out; 95.3% on
+  held-out letter/digit photos; calibrated thresholds reject 2.4% of real signs, but only 5.2% of never-trained
+  signs (18.8% of those are shown as a confident wrong word).
+- Sequence-model comparison (5 folds, augmentation x3 for both): 1D-CNN 52.2% vs SVM 35.3% top-1 on held-out
+  sessions. Not adopted yet: no signer split exists to meet the adoption rule; documented as the next step.
+- Regression gate on a fixed fixture of real landmark data (fails on a drop of more than 3 points).
+
+### Research (experimental, not used by the app)
+- `research/continuous`: CTC model skeleton and loaders for a manifest + landmarks layout (for CISLR/iSign
+  after conversion); smoke-tested on synthetic data only.
+
+### Fixed during final verification
+- Server hang: with per-request JSON logs on by default, any launcher that piped the server's output without
+  reading it (the e2e tests did) froze the server after ~32 requests. Default log level is now WARNING (INFO in
+  Docker, where output is always read); regression test `tests/test_server_output.py`.
+- Accessibility (found by axe-core): the recognised-sign list had an aria-label without a role; the sign-list
+  checkboxes were labelled only by a tooltip. Both fixed; no serious/critical axe issues at 3 screen sizes.
+- Phones: long speech-voice names widened the page by 46 px at 360 px; the pinned header took ~150 px of a
+  640 px screen. Both fixed.
+- Restore into a Docker volume would have failed (the mount point cannot be moved); restore now empties the
+  folder in place after saving a safety backup.
+- `ISL_IMPORT_WORKERS` caps the folder-import worker processes on machines short of memory.
+
+### Measured but left unchanged
+- Segmenter defaults: 94.1% of the 456 real INCLUDE clips are cut into exactly one sign; the best grid setting
+  (95.2%) needs a much lower hand-raise line, which would misfire on desk-height webcams, so it was not adopted.

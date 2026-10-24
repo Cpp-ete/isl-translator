@@ -1,0 +1,55 @@
+# What this app cannot do
+
+The ISL Translator is an **assistive aid that recognises a fixed list of isolated signs** (see the
+Vocabulary tab). It is not an interpreter. This page lists what it does not handle, so nobody relies on it
+for those things.
+
+## Language
+
+- **Open vocabulary.** It recognises only the signs it was trained on (73 in the current model). Any other sign
+  is either rejected ("not understood"), shown as uncertain, or - the dangerous case - mistaken for a known sign.
+  Measured on 7 signs left out of training (EVAL_REPORT.md): 5.2% rejected, 76.0% shown as uncertain and
+  **18.8% shown as a confident wrong word**. Unknown-sign detection is weak; keep a human in the loop.
+- **Continuous signing.** It expects one sign per "hands up ... hands down/still" segment. Fluent signing
+  without pauses, co-articulation between signs and sentence-level grammar are not modelled. The
+  `research/continuous` folder is an unverified skeleton only.
+- **Facial grammar and non-manual markers.** Only a head shake (negation), a nod (affirmation) and raised
+  eyebrows (question, optional face model) are read, with simple thresholds. Mouthing, eye gaze, cheek puffs,
+  intensity and emotion are ignored.
+- **Classifiers, role shift and use of space** (placing people or objects in signing space and pointing back to
+  them) are not modelled.
+- **Regional variants.** ISL varies by region and school. The training data (INCLUDE: recorded in one setting;
+  the Kaggle letters: one set of photos) covers one variant per sign. A sign made the way another region makes
+  it may be rejected or confused.
+- **Fingerspelling speed.** Letters must be held still for about 0.4 s each. Normal-speed fingerspelling is too
+  fast. The letter and digit models were trained on **still photos**, not video of real fingerspelling.
+- **Digit 0** has no training data (the photo set has 1-9 only).
+- **English output** comes from a small rule-based grammar (word order, tense from time signs, copula, simple
+  questions/negation). Complex sentences come out wrong or stilted.
+
+## People and scenes
+
+- **Two people or more in view**: only one body is tracked; a second person's hands can be mixed in.
+- **Signers the model has never seen**: the held-out evaluation by recording session (EVAL_REPORT.md) shows a
+  large drop compared with clips of known sessions. Expect noticeably worse results for new people until
+  their region's signers are recorded (Record signers tab, with consent).
+- **Children, older signers, signers with limb differences, different skin tones, gloves, long sleeves**: not
+  measured. The datasets do not document their signers.
+- **Signs made low** (at waist height): the sign is only detected when a hand is raised into the signing space.
+  On the 456 INCLUDE clips, 94.1% were cut into exactly one sign with the default settings; most misses were
+  signs performed low (e.g. Sunday, It, Today). Raise "Hand-raise sensitivity" in Settings for such signers.
+
+## Technical
+
+- **Camera quality, lighting and framing** strongly affect tracking. Use the camera-setup check.
+- **Real webcams and phones have not been tested** by the authors of this version; all accuracy numbers come
+  from dataset clips and synthetic data. Expect them to be lower in real use.
+- **Offline**: the app shell and models are cached by the browser, but recognition needs the app's server
+  (which can run on the same laptop).
+- **Speech output** depends on the voices installed on the device; some phones have no Indian-English or Hindi
+  voice.
+
+## Never use it for
+
+Medical consent or diagnosis, legal matters, police statements, exams, emergencies, money transactions, or
+anything where a wrong word could cause harm. Use a qualified ISL interpreter or writing.
