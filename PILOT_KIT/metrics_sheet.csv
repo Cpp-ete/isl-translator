@@ -1,0 +1,1 @@
+date,site,signer_id,task_no,intended_sign,app_result,state (confident/uncertain/not understood),correct (y/n),repeats,please_repeat_used (y/n),task_completed (app alone/with help/no),seconds,notes
