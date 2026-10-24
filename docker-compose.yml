@@ -1,0 +1,28 @@
+# Production-style single instance. Put HTTPS in front (Caddy/nginx, see DEPLOY.md): phones only allow
+# the camera on https:// pages.
+services:
+  isl:
+    build: .
+    image: isl-translator:2.0.0
+    ports:
+      - "127.0.0.1:8000:8000"     # only reachable through the reverse proxy on this host
+    volumes:
+      - isl-data:/data              # vocabulary, recordings (landmarks only), trained model, consent records
+      - isl-backups:/backups        # daily backups, newest 7 kept
+    environment:
+      - ISL_ACCESS_CODE=${ISL_ACCESS_CODE:-}          # set one for a pilot; empty = open
+      - ISL_ACCESS_TOKENS=${ISL_ACCESS_TOKENS:-}      # or per-user tokens "name:token,name2:token2"
+      - ISL_CORS_ORIGINS=${ISL_CORS_ORIGINS:-}
+      - ISL_MAX_UPLOAD_MB=${ISL_MAX_UPLOAD_MB:-64}
+      - ISL_LOG_LEVEL=${ISL_LOG_LEVEL:-INFO}
+      - ISL_BACKUP_KEEP=${ISL_BACKUP_KEEP:-7}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}      # optional AI grammar polish (sign labels only are sent)
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+volumes:
+  isl-data:
+  isl-backups:
