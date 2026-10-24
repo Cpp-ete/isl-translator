@@ -280,3 +280,19 @@ def test_daily_backup_due(tmp_path):
     _client(tmp_path)
     b = DailyBackup(tmp_path / "data", tmp_path / "bk", keep=7)
     assert b.run_once() is not None and b.run_once() is None                               # once a day
+
+
+def test_overlong_ids_rejected_before_touching_the_disk(tmp_path):
+    """Regression (found by CI on Linux): a 500-character sign id reached the file system and raised
+    "File name too long" -> HTTP 500. Ids are now length-checked first, on every OS."""
+    _, c = _client(tmp_path)
+    long_label, long_sid = "x" * 500, "1" * 30 + "_" + "a" * 40
+    for method, url in (("GET", f"/api/samples/{long_label}"), ("DELETE", f"/api/samples/{long_label}"),
+                        ("GET", f"/api/samples/1/{long_sid}"), ("DELETE", f"/api/samples/1/{long_sid}"),
+                        ("GET", f"/api/samples/{long_label}/1_aa")):
+        r = c.request(method, url)
+        assert 400 <= r.status_code < 500, (method, url[:40], r.status_code)
+    store = Store(tmp_path / "data2")
+    with pytest.raises(ValueError):
+        store.list_sample_ids("x" * 61)
+    assert store.list_sample_ids("x" * 60) == []                                       # longest allowed id

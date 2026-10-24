@@ -368,7 +368,7 @@ class Store:
 
     # ---- samples ----------------------------------------------------------
     def _label_dir(self, label: str) -> Path:
-        if not re.fullmatch(r"[a-z0-9_]+", label):
+        if not re.fullmatch(r"[a-z0-9_]{1,60}", label):
             raise ValueError("invalid label id")
         return self.samples_dir / label
 
@@ -504,7 +504,7 @@ class Store:
         return files[len(files) // 2].stem if files else None
 
     def load_sample(self, label: str, sid: str) -> list[dict]:
-        if not re.fullmatch(r"[0-9]+_[0-9a-f]+", sid):
+        if not re.fullmatch(r"[0-9]{1,20}_[0-9a-f]{1,32}", sid):
             raise ValueError("invalid sample id")
         return json.loads((self._label_dir(label) / f"{sid}.json").read_text(encoding="utf-8"))
 
@@ -520,7 +520,7 @@ class Store:
             yield label, sid, json.loads((self.samples_dir / label / f"{sid}.json").read_text(encoding="utf-8"))
 
     def delete_sample(self, label: str, sid: str) -> bool:
-        if not re.fullmatch(r"[0-9]+_[0-9a-f]+", sid):
+        if not re.fullmatch(r"[0-9]{1,20}_[0-9a-f]{1,32}", sid):
             raise ValueError("invalid sample id")
         p = self._label_dir(label) / f"{sid}.json"
         with self._lock:
@@ -560,7 +560,7 @@ class Store:
                 vocab = self.vocab()
                 have = {v["id"] for v in vocab}
                 for v in incoming:
-                    if v.get("id") not in have and re.fullmatch(r"[a-z0-9_]+", str(v.get("id", ""))):
+                    if v.get("id") not in have and re.fullmatch(r"[a-z0-9_]{1,60}", str(v.get("id", ""))):
                         vocab.append({k: v[k] for k in ("id", "label", "kind", "text", "question", "pos") if k in v})
                         signs += 1
                 self._write_vocab(vocab)
@@ -571,7 +571,7 @@ class Store:
                         incoming_meta.setdefault(k, {})["signer"] = who
                 meta = self._meta()
                 for n in names:
-                    m = re.fullmatch(r"samples/([a-z0-9_]+)/([0-9]+_[0-9a-f]+)\.json", n)
+                    m = re.fullmatch(r"samples/([a-z0-9_]{1,60})/([0-9]{1,20}_[0-9a-f]{1,32})\.json", n)
                     if m and m.group(1) in known:
                         d = self._label_dir(m.group(1))
                         d.mkdir(parents=True, exist_ok=True)
