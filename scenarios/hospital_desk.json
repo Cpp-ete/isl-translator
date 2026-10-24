@@ -1,0 +1,21 @@
+{
+  "id": "hospital_desk",
+  "title": "Hospital front desk",
+  "description": "Short replies a receptionist can show in sign. Built only from signs this app has recordings for (greetings, pronouns, days and time, digits, letters). It cannot sign medical words: write those down.",
+  "phrases": [
+    "Hello",
+    "Good morning",
+    "Good afternoon",
+    "How are you?",
+    "Thank you",
+    "Today",
+    "Tomorrow morning",
+    "Tomorrow afternoon",
+    "Monday",
+    "1 hour",
+    "5 minutes",
+    "You",
+    "They",
+    "Good night"
+  ]
+}

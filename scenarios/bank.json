@@ -1,0 +1,20 @@
+{
+  "id": "bank",
+  "title": "Bank counter",
+  "description": "Greetings and time words for a bank counter. Built only from signs this app has recordings for; amounts are shown as digits 1-9 (0 has no recording yet), account words must be written down.",
+  "phrases": [
+    "Hello",
+    "Good morning",
+    "Thank you",
+    "Pleased",
+    "Today",
+    "Tomorrow",
+    "Week",
+    "Month",
+    "Year",
+    "Friday afternoon",
+    "2 hours",
+    "Alright",
+    "Good evening"
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "id": "college_office",
+  "title": "College office",
+  "description": "Greetings, days and times for a college office. Built only from signs this app has recordings for; course and form names must be written down or fingerspelled.",
+  "phrases": [
+    "Good morning",
+    "Hello",
+    "How are you?",
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday",
+    "Week",
+    "Yesterday",
+    "Today evening",
+    "Time",
+    "Thank you",
+    "We",
+    "Pleased"
+  ]
+}
