@@ -1,4 +1,4 @@
-# Model card - ISL isolated-sign classifier (version 2.0.0)
+# Model card - ISL isolated-sign classifier (app version 2.0.1; model unchanged since 2.0.0)
 
 ## What it is
 A small classifier that maps a landmark sequence (21 hand points per hand + 7 upper-body points, produced in the

@@ -3,7 +3,7 @@
 //   app shell (HTML/CSS/JS/icons): network first, cached copy when offline (so updates still arrive)
 //   /vendor/ and /models/ files:    cache first (they are large and never change for a given version)
 //   /api/ requests:                 never cached (recognition needs the server; nothing personal is stored here)
-const VERSION = 'isl-v2.0.0';
+const VERSION = 'isl-v2.0.1';
 const SHELL = `${VERSION}-shell`;
 const ASSETS = `${VERSION}-assets`;
 const SHELL_FILES = [

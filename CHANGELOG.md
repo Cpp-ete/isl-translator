@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.1 - 2026-10-25
+- Fix: a request with a sign id hundreds of characters long (e.g. `GET /api/samples/xxx...`) returned HTTP 500 on
+  Linux ("File name too long"); ids are now length-checked before any file access, also in dataset `.zip`
+  import. Found by the first GitHub Actions run (Linux); the Windows test runs had not shown it. Regression test
+  added. The `v2.0.0` tag points to the commit before this fix.
+
 ## 2.0.0 - pilot-ready release (2026-10-24)
 
 ### Data
