@@ -35,7 +35,9 @@ def wasm_missing() -> list[str]:
 
 
 def _get(url: str, timeout: int) -> bytes:
-    with urllib.request.urlopen(url, timeout=timeout) as r:
+    if not url.startswith("https://"):        # only the fixed https model/CDN URLs above, never file:// etc.
+        raise ValueError(f"refusing non-https URL {url!r}")
+    with urllib.request.urlopen(url, timeout=timeout) as r:  # nosec B310 - scheme checked above
         return r.read()
 
 

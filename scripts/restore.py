@@ -1,4 +1,4 @@
-"""Restore the data folder from a backup zip (stop the app first).
+r"""Restore the data folder from a backup zip (stop the app first).
 
     python scripts/restore.py                     # newest backup in ISL_BACKUP_DIR
     python scripts/restore.py backups\isl-backup-20261024-120000.zip

@@ -23,7 +23,9 @@ def call(url: str, method: str = "GET", body=None, code: str | None = None):
     if code:
         headers["X-Access-Code"] = code
     req = urllib.request.Request(url, method=method, data=json.dumps(body).encode() if body is not None else None, headers=headers)
-    with urllib.request.urlopen(req, timeout=120) as r:
+    if not url.startswith(("http://", "https://")):   # load-tests the app's own server, http(s) only
+        raise ValueError(f"--url must be http(s), not {url!r}")
+    with urllib.request.urlopen(req, timeout=120) as r:  # nosec B310 - scheme checked above
         return json.loads(r.read())
 
 

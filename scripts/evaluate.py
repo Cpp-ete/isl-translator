@@ -413,7 +413,7 @@ def main() -> int:
     ap.add_argument("--fixture", type=Path, help="evaluate a fixture (.json.gz list of {label, frames, file, kind}) instead")
     ap.add_argument("--folds", type=int, default=5)
     ap.add_argument("--augment", type=int, default=6)
-    ap.add_argument("--model", default="svm", choices=["svm", "logreg", "mlp"])
+    ap.add_argument("--model", default="svm", choices=["svm", "logreg", "mlp", "cnn"])
     ap.add_argument("--compare", choices=["cnn", "gru"], help="instead: compare the baseline with a small PyTorch "
                     "sequence model on the same folds (writes reports/compare_<model>.json)")
     ap.add_argument("--max-folds", type=int, help="--compare: stop after this many folds")

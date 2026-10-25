@@ -1,4 +1,4 @@
-"""Back up the data folder (and the trained model in it) to a zip; keeps the newest 7.
+r"""Back up the data folder (and the trained model in it) to a zip; keeps the newest 7.
 
     python scripts/backup.py                      # data dir and backup dir from ISL_DATA_DIR / ISL_BACKUP_DIR
     python scripts/backup.py --keep 14 --backup-dir D:\isl-backups
