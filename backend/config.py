@@ -44,7 +44,7 @@ MIN_SAMPLES_PER_SIGN = 3     # signs with fewer samples are excluded from traini
 DEFAULT_AUGMENT = 10         # synthetic copies generated per real sample
 RANDOM_SEED = 7
 
-VERSION = "2.0.1"
+VERSION = "2.0.2"
 MODEL_FILES = ("hand_landmarker.task", "pose_landmarker_lite.task", "face_landmarker.task")
 
 # Treat left-dominant signing as its mirror image (left-handed signers).

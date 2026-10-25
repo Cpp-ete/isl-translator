@@ -3,7 +3,7 @@
 services:
   isl:
     build: .
-    image: isl-translator:2.0.1
+    image: isl-translator:2.0.2
     ports:
       - "127.0.0.1:8000:8000"     # only reachable through the reverse proxy on this host
     volumes:

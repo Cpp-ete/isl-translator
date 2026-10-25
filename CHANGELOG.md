@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.2 - 2026-10-25
+- Fix (Record signers): a late refresh of the signer/session lists reset the operator's choice, so "Resume"
+  could silently do nothing. The lists now keep the current selection. Found by a CI run on GitHub's slower
+  Linux runner; regression check added to tests/e2e_pilot.py.
+- Tests: e2e_pilot uses a fixed fake speech engine (CI's Chromium has no voices) and checks the no-voices
+  fallback.
+
 ## 2.0.1 - 2026-10-25
 - Fix: a request with a sign id hundreds of characters long (e.g. `GET /api/samples/xxx...`) returned HTTP 500 on
   Linux ("File name too long"); ids are now length-checked before any file access, also in dataset `.zip`
