@@ -202,17 +202,24 @@ export function initSessions(ctx) {
   const sess = { cur: null, pending: null, player: null, refToken: 0 };
   const signLabel = (id) => ctx.getVocab().find((v) => v.id === id)?.label || id;
 
+  // Re-filling a list keeps what the operator had chosen (refreshes can finish after they picked something).
+  const refill = (sel, html) => {
+    const keep = sel.value;
+    sel.innerHTML = html;
+    if (keep && [...sel.options].some((o) => o.value === keep)) sel.value = keep;
+  };
+
   async function loadSigners() {
     try {
       const r = await api.signers();
-      $('sesSigner').innerHTML = (r.signers || []).map((s) => `<option value="${esc(s.id)}">${esc(s.id)} (${s.samples} recordings)</option>`).join('') || '<option value="">create a signer ID first</option>';
+      refill($('sesSigner'), (r.signers || []).map((s) => `<option value="${esc(s.id)}">${esc(s.id)} (${s.samples} recordings)</option>`).join('') || '<option value="">create a signer ID first</option>');
     } catch { /* offline */ }
     try {
       const list = await api.sessions();
-      $('sesResume').innerHTML = '<option value="">–</option>' + list.filter((s) => !s.done).map((s) => {
+      refill($('sesResume'), '<option value="">–</option>' + list.filter((s) => !s.done).map((s) => {
         const n = s.signs.length; const done = s.signs.filter((x) => (s.accepted[x] || 0) >= s.takes).length;
         return `<option value="${esc(s.id)}">${esc(s.signer)} · ${done}/${n} signs · ${esc((s.updated_at || '').slice(0, 16).replace('T', ' '))}</option>`;
-      }).join('');
+      }).join(''));
     } catch { /* offline */ }
   }
 
