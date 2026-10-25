@@ -1,5 +1,23 @@
 # Changelog
 
+## 2.1.0 - 2026-10-26: word and sentence translation
+- Fix: the Translate tab answered mostly with letters and digits. New **Words & sentences / Fingerspell** switch:
+  words mode never answers with a letter or digit (`/api/predict` `mode`), fingerspell mode only with them.
+- Vocabulary: 33 INCLUDE adjectives imported (196 clips, 6 per sign), 106 signs in total;
+  `scripts/fetch_include_subset.py` fetches chosen INCLUDE signs over HTTP range requests (no 57 GB download).
+- Model: temporal 1D-CNN (`backend/seqnet.py`, PyTorch CPU, now in requirements.txt) chosen by the trainer's
+  model selection; held-out-by-session top-1 54.7% (2.0: 43.4%); confidence thresholds recalibrated.
+- Grammar: possessives (I MOTHER DOCTOR -> "My mother is a doctor."), articles, adjective + noun phrases,
+  "and" lists, implied "go to <place>", greetings ("Hello, how are you?"), part of speech for words without one.
+- Demo words panel: the signs with the best held-out F1 and sentences made only from them, each replayable.
+- Fix: a sign exactly at the confidence cut-off was "uncertain" (0.6 - 0.5 < 0.1 in floating point), Python and JS.
+- Fix: `train(model_name="cnn")` raised KeyError for small vocabularies.
+- A model that needs a missing package (PyTorch) now says so instead of silently showing "not trained".
+- Security: https-only downloads in scripts, MD5 marked as integrity check (Bandit: 0 High, 0 Medium);
+  vulnerable transitive packages upgraded (pip-audit clean).
+- Tests (SE Lab 10): designed test cases (EP, BVA, decision table, state transition, property-based with
+  Hypothesis, security, performance), CNN tests, coverage/JUnit/HTML reports and lint/security/audit in CI.
+
 ## 2.0.2 - 2026-10-25
 - Fix (Record signers): a late refresh of the signer/session lists reset the operator's choice, so "Resume"
   could silently do nothing. The lists now keep the current selection. Found by a CI run on GitHub's slower

@@ -6,10 +6,16 @@ for those things.
 
 ## Language
 
-- **Open vocabulary.** It recognises only the signs it was trained on (73 in the current model). Any other sign
-  is either rejected ("not understood"), shown as uncertain, or - the dangerous case - mistaken for a known sign.
-  Measured on 7 signs left out of training (EVAL_REPORT.md): 5.2% rejected, 76.0% shown as uncertain and
-  **18.8% shown as a confident wrong word**. Unknown-sign detection is weak; keep a human in the loop.
+- **Limited vocabulary.** It is a limited-vocabulary word and sentence translator, not a full ISL translator. It
+  recognises only the signs it was trained on (106 in the current model: 71 words/phrases, 35 letters/digits for
+  fingerspelling). Any other sign is either rejected ("not understood"), shown as uncertain, or - the dangerous
+  case - mistaken for a known sign. Measured on 7 signs left out of training (EVAL_REPORT.md): 24.4% rejected,
+  69.2% shown as uncertain and **6.4% shown as a confident wrong word**. Keep a human in the loop.
+- **Accuracy on new signers.** 54.7% top-1 when whole recording sessions are held out (the best available proxy
+  for a new signer; neither dataset says who signed). Some signs are much weaker than others (EVAL_REPORT.md).
+- **Sentences.** English is built by rules from the recognised signs (possessives, articles, tense from time
+  signs, "go to <place>", questions from raised brows). Only short, simple sentences come out right; a misread sign
+  makes a wrong sentence. There are no verb signs in the current vocabulary yet.
 - **Continuous signing.** It expects one sign per "hands up ... hands down/still" segment. Fluent signing
   without pauses, co-articulation between signs and sentence-level grammar are not modelled. The
   `research/continuous` folder is an unverified skeleton only.

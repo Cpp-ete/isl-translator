@@ -1,12 +1,17 @@
 # ISL Translator - an assistive Indian Sign Language aid
 
-**What it is:** a web app that watches a signer through a camera and shows the **isolated Indian Sign
-Language (ISL) signs it has been taught** as English text (and optional speech), plus an English -> sign
-replay for short phrases. It runs on a laptop or a small server; video never leaves the browser.
+**What it is:** a **limited-vocabulary ISL word and sentence translator**. A web app watches a signer through a
+camera, recognises the **isolated Indian Sign Language (ISL) signs it has been taught**, one at a time, and turns
+the sequence into a short English sentence (text and optional speech): I MOTHER SICK -> "My mother is sick.",
+HELLO HOW-ARE-YOU -> "Hello, how are you?". It also replays English -> sign for short phrases. It runs on a laptop
+or a small server; video never leaves the browser.
 
-**What it is not:** an interpreter. It recognises a fixed list of signs (73 in the shipped model: greetings,
-pronouns, days and time words, letters A-Z and digits 1-9), makes mistakes, and must not be used for medical,
-legal, exam, emergency or money matters. See [LIMITATIONS.md](LIMITATIONS.md).
+**What it is not:** a full ISL translator or an interpreter. It knows **106 signs** in the shipped model: 71 words
+and phrases (greetings, pronouns, days and time words, 33 adjectives) in **Words & sentences** mode, and letters
+A-Z and digits 1-9 in a separate **Fingerspell** mode. It does not understand natural continuous signing: you sign
+one taught word at a time, lowering your hands (or pausing) between words. On recording sessions it never saw it
+gets **54.7%** of words right first time (73.3% in its top three), so it makes mistakes and must not be used for
+medical, legal, exam, emergency or money matters. See [LIMITATIONS.md](LIMITATIONS.md).
 
 > Assistive aid. Not a replacement for a qualified interpreter. Recognises only the signs it has been taught.
 
@@ -26,7 +31,8 @@ legal, exam, emergency or money matters. See [LIMITATIONS.md](LIMITATIONS.md).
 ## Quick start
 
 **Windows** - double-click `start.bat` (or run it in a terminal). It creates `.venv`, installs the
-requirements, downloads the MediaPipe model and runtime files once (about 50 MB) and opens http://localhost:8000.
+requirements (including the CPU build of PyTorch, about 200 MB, for the sign classifier), downloads the MediaPipe
+model and runtime files once (about 50 MB) and opens http://localhost:8000.
 
 **macOS / Linux**
 ```bash
@@ -103,6 +109,24 @@ about 1 minute for the 560 photos. See DATASET_REPORT.md for the per-category re
 Check every dataset's licence before using it: INCLUDE is CC BY 4.0 (attribution required); the licence of
 the Kaggle letters photos was **not** recorded with the download - `python scripts/licence_audit.py` flags it.
 
+## Adding more words (next INCLUDE categories)
+
+The word vocabulary is limited by data, not by code: every new word needs a few recordings. INCLUDE has 15
+categories; Greetings, Pronouns, Days_and_Time and Adjectives are imported. For more everyday sentences, the next
+categories are, in this order: **People** (mother, father, friend, doctor ...), **Places** (school, hospital,
+house, bank ...), **Jobs**, **Home**, **Means_of_Transportation**, then Electronics, Animals, Colours.
+
+Without downloading whole 1-2 GB zips, fetch only a few clips per sign (resumable; one category at a time):
+```bat
+python scripts\fetch_include_subset.py --list                         & rem every INCLUDE sign by category
+python scripts\fetch_include_subset.py --categories People Places --per-sign 6
+```
+Or download the category zips from https://zenodo.org/records/4010759 yourself, unzip them so the folders read
+`<Category>\<number>. <Sign>\<clip>.MOV`, and import with **Teach & Train -> Import videos or photos from a
+folder** (paste the folder, **Check folder**, **Import folder**). Set `ISL_IMPORT_WORKERS=2` on a machine short of
+memory. Then **Train model** and check the per-sign F1 in the training report; signs below about 0.8 will often be
+misrecognised. At 6 clips per sign one category is roughly 0.5-1 GB to download.
+
 ## Running a recording session (pilot data collection)
 
 1. **Record signers -> Consent:** show the consent text (also in ISL), tick the box, optionally choose age band,
@@ -125,16 +149,22 @@ backup folders, limits, log level), daily backups (`scripts/backup.py`, `scripts
 
 ## Measured (see the reports for details)
 
-- Import: 1,016 samples for 73 signs; 10 of 1,026 clips/photos tried had no detectable hand (1.0%).
-- In-app 3-fold cross-validation (split by clip, optimistic): accuracy 0.848, macro-F1 0.832.
-- Held-out evaluation (EVAL_REPORT.md): **43.4% top-1 / 62.7% top-3 when whole INCLUDE recording sessions are
-  held out** (the closest available proxy for new signers); 95.3% on held-out letter/digit photos (optimistic).
-- Calibrated confidence states: 2.4% of real signs rejected; confident results right 94.3% of the time; but
-  only 5.2% of never-trained signs are rejected outright (76% shown as uncertain, 18.8% as a confident wrong word).
-- A small 1D-CNN beat the SVM on held-out sessions (52.2% vs 35.3% top-1, same folds, augmentation x3); kept as the
-  next step rather than adopted, because there is no signer split yet to confirm it (MODEL_CARD.md).
-- Load test on this laptop (`scripts/loadtest.py`, 73-sign model, real recorded signs, 0 errors): 1 client p50 56 ms /
-  p95 81 ms; 3 clients p50 113 / p95 160 ms; 5 clients p50 189 / p95 252 ms per `/api/predict`.
+Release 2.1 (2026-10-26; 106 signs, temporal 1D-CNN):
+- Import: 1,212 samples for 106 signs (adds 196 INCLUDE clips for 33 adjectives, 6 per sign, none skipped).
+- In-app 3-fold cross-validation (split by clip, optimistic): accuracy 0.922, macro-F1 0.909 (the 1D-CNN; SVM 0.779,
+  logistic regression 0.765 on the same folds). Demo words all keep F1 >= 0.80 (docs/lab10/retrain_result.json).
+- Held-out evaluation (EVAL_REPORT.md, `scripts/evaluate.py --model cnn`): **54.7% top-1 / 73.3% top-3 when whole
+  INCLUDE recording sessions are held out** (618 clips; the closest available proxy for new signers); 96.1% on
+  held-out letter/digit photos (optimistic: near-identical photos).
+- Most confused (held-out sessions): Thursday -> Old, Minute -> Fast, Evening -> Good evening, Hour -> Time,
+  Night -> Morning, Hello <-> Afternoon, You -> I (pronouns differ mainly in where the hand points).
+- Calibrated confidence states: 4.1% of real signs rejected; confident results right 95.2% of the time (275/289);
+  never-trained signs: 24% rejected, 69% shown as uncertain, 6% as a confident wrong word.
+
+Release 2.0 (73 signs, SVM), for comparison: 43.4% top-1 / 62.7% top-3 on held-out sessions (408 clips).
+- Load test on this laptop (`scripts/loadtest.py`, 106-sign CNN model, 15 real recorded signs, 40 requests per
+  client, 0 errors; docs/lab10/logs/loadtest.txt): 1 client p50 30 ms / p95 37 ms; 3 clients p50 45 / p95 62 ms;
+  5 clients p50 72 / p95 95 ms per `/api/predict`.
 - **Not measured:** accuracy with real webcams/phones, with real users, with signers not in the datasets.
 
 ## Not verified (yet)
