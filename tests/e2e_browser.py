@@ -158,7 +158,9 @@ def main():
             order = []
             extra = make_sign_specs(10)[8:10]
             for spec in extra:
-                page.wait_for_function("islApp.state.rec !== null", timeout=5000)
+                # wait for the NEXT sign's recording (on a slow machine the previous one may still be saving)
+                page.wait_for_function("prev => islApp.state.rec !== null && islApp.state.rec.label !== prev",
+                                       arg=order[-1] if order else None, timeout=15000)
                 order.append(page.evaluate("islApp.state.rec.label"))
                 for _ in range(3):
                     page.evaluate("f => islApp.feed(f)", make_sample(spec, test_rng))
