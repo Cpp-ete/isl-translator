@@ -13,11 +13,22 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 
-from . import config, llm, model as model_mod, reverse, scenarios as scen
+from . import config, demo, llm, reverse
+from . import model as model_mod
+from . import scenarios as scen
 from .people import AGE_BANDS, CONSENT_TEXT, CONSENT_VERSION, HANDS, SIGNER_RE, People
-from .security import COOKIE, OPEN_PATHS, BodyLimit, FailureLimiter, check_code, setup_logging
+from .security import (
+    COOKIE,
+    OPEN_PATHS,
+    BodyLimit,
+    FailureLimiter,
+    check_code,
+    setup_logging,
+)
 from .store import Store, datasets
 from .translator import assemble
+
+SPELL_KINDS = ("letter", "digit")   # fingerspelled: static handshapes, recognised in "spell" mode
 
 warnings.filterwarnings("ignore")
 log = setup_logging()
@@ -51,6 +62,9 @@ class SampleIn(BaseModel):
 class PredictIn(BaseModel):
     frames: Frames
     top_k: int = Field(3, ge=1, le=10)
+    # "words": whole-word and phrase signs only (continuous signing), "spell": letters and digits only
+    # (fingerspelling), "all": every taught sign
+    mode: Literal["all", "words", "spell"] = "all"
 
 
 class TrainIn(BaseModel):
@@ -218,7 +232,7 @@ class FolderImporter:
             res["dry_run"] = dry_run
             self.state["result"] = res
             self.state["done"] = self.state["total"]
-        except Exception as e:  # shown in the UI
+        except Exception as e:  # noqa: BLE001 - background import thread: any failure is shown in the UI
             self.state["error"] = str(e)
         finally:
             self.state["running"] = False
@@ -242,7 +256,11 @@ class TrainingManager:
             try:
                 self.model = model_mod.SignModel.load(self.path)
                 self.state["report"] = self.model.meta.get("report")
-            except Exception:  # corrupted or incompatible: ignore, user can retrain
+            except ImportError as e:   # a CNN model saved where PyTorch was installed
+                self.model = None
+                self.state["error"] = f"The saved model needs {e.name or 'PyTorch'}: run pip install -r requirements.txt"
+                log.warning("model_needs_package", extra={"fields": {"package": e.name}})
+            except Exception:  # noqa: BLE001 - corrupted/incompatible model file: start without one, user retrains
                 self.model = None
 
     def thresholds(self) -> dict:
@@ -274,7 +292,7 @@ class TrainingManager:
             self.state["report"] = report
             log.info("trained", extra={"fields": {"signs": len(mdl.labels), "samples": report["n_real_samples"],
                                                   "seconds": round(time.time() - t0, 1)}})
-        except Exception as e:  # surfaced to the UI
+        except Exception as e:  # noqa: BLE001 - background training thread: any failure is surfaced to the UI
             self.state["error"] = str(e)
             log.warning("training_failed", extra={"fields": {"error": type(e).__name__}})
         finally:
@@ -471,7 +489,7 @@ def create_app(data_dir: Path | None = None, access_codes: list[str] | None = No
         for m in store.sample_meta().values():
             src = m.get("source") or "untagged"
             out[src] = out.get(src, 0) + 1
-        info = lambda s: reg.get(s.split(":", 1)[1] if s.startswith("dataset:") else s, {})  # noqa: E731
+        info = lambda s: reg.get(s.split(":", 1)[1] if s.startswith("dataset:") else s, {})
         return [{"source": s, "samples": n, "licence": info(s).get("licence", "unknown - check before commercial use"),
                  "title": info(s).get("title", s)} for s, n in sorted(out.items())]
 
@@ -591,13 +609,28 @@ def create_app(data_dir: Path | None = None, access_codes: list[str] | None = No
         return {"ready": m is not None, "labels": m.labels if m else [], "report": trainer.state["report"],
                 "thresholds": trainer.thresholds()}
 
+    @app.get("/api/demo")
+    def demo_preset():
+        """The strongest signs of the current model and demo sentences made only from them."""
+        m = trainer.model
+        evaluation = None
+        try:   # held-out evaluation of the app's data (scripts/evaluate.py), if there is one
+            evaluation = json.loads((config.ROOT / "reports" / "eval.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            pass
+        return demo.preset(m.meta.get("report") if m else None, store.vocab_map(), evaluation)
+
     # ---- recognition & translation ---------------------------------------
     @app.post("/api/predict")
     def predict(body: PredictIn):
         if trainer.model is None:
             raise HTTPException(409, "No trained model yet. Record samples and train first.")
-        preds = trainer.model.predict(wire(body.frames), max(body.top_k, 2))
         vocab = store.vocab_map()
+        allow = None
+        if body.mode != "all":
+            spell = body.mode == "spell"
+            allow = lambda sid: (vocab.get(sid, {}).get("kind") in SPELL_KINDS) == spell
+        preds = trainer.model.predict(wire(body.frames), max(body.top_k, 2), allow)
         out = []
         for p in preds:
             v = vocab.get(p["id"])
@@ -657,7 +690,7 @@ def create_app(data_dir: Path | None = None, access_codes: list[str] | None = No
         data = await request.body()
         try:
             return store.import_zip(data)
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - untrusted user upload: any parse failure is a 400, never a 500
             raise HTTPException(400, f"import failed: {e}")
 
     @app.post("/api/import-folder")

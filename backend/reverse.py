@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import re
 
-from .translator import IRREGULAR_PAST, MOTION
+from .translator import IRREGULAR_PAST
 
 DROP = {"a", "an", "the", "is", "am", "are", "was", "were", "be", "been", "being", "to", "do", "does", "did", "of", "will", "shall"}
 POSS = {"my": "i", "your": "you", "our": "we", "his": "he", "her": "she", "their": "they", "me": "i", "us": "we", "him": "he", "them": "they"}

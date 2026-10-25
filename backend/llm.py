@@ -76,7 +76,7 @@ def refine(parts: list[dict], draft: str, client=None, timeout: float = 8.0) -> 
             return None
         data = r.json()
         text = "".join(b.get("text", "") for b in data.get("content", []) if b.get("type") == "text").strip()
-    except Exception:  # network, JSON, timeout: fall back to the rules
+    except Exception:  # noqa: BLE001 - optional AI polish: network, JSON, timeout -> fall back to the rules
         return None
     text = text.strip().strip('"').strip()
     return text if valid(text, draft) else None

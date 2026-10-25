@@ -1,0 +1,7 @@
+# Ruff: the default rule set of the installed version, plus line length used in this project.
+line-length = 120
+target-version = "py310"   # README supports Python 3.10-3.13
+
+[lint.per-file-ignores]
+# the starter-pack word lists are kept as "word word word".split() strings: one readable line per topic
+"backend/store.py" = ["SIM905"]

@@ -53,7 +53,8 @@ if __name__ == "__main__":
     args = ap.parse_args()
     ensure_models(not args.no_download)
     scheme = "https" if args.ssl_keyfile else "http"
-    url = f"{scheme}://{'localhost' if args.host in ('127.0.0.1', '0.0.0.0') else args.host}:{args.port}"
+    # nosec B104: '0.0.0.0' is only compared here; the default host is 127.0.0.1 (see DEPLOY.md for --host)
+    url = f"{scheme}://{'localhost' if args.host in ('127.0.0.1', '0.0.0.0') else args.host}:{args.port}"  # nosec B104
     print(f"\n  ISL Translator running at  {url}\n")
     if args.open:
         threading.Thread(target=lambda: (time.sleep(1.5), webbrowser.open(url)), daemon=True).start()

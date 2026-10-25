@@ -82,7 +82,7 @@ class DailyBackup:
             self.log.info("backup", extra={"fields": {"file": out.name}})
         return out
 
-    def start(self) -> "DailyBackup":
+    def start(self) -> DailyBackup:
         def loop():
             while not self._stop.is_set():
                 try:

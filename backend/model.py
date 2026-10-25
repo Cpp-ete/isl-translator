@@ -9,9 +9,9 @@ from __future__ import annotations
 
 import time
 from collections import Counter
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Callable
 
 import joblib
 import numpy as np
@@ -23,13 +23,14 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.svm import SVC
 
-from . import config
+from . import config, seqnet
 from .augment import augment_sequence
 from .features import frames_to_vector, parse_frames, sequence_to_vector, trim
 
 Progress = Callable[[str, float], None]
 
 STATES = ("confident", "uncertain", "rejected")
+EPS_PROB = 1e-12
 
 
 def confidence_state(preds: list[dict], th: dict) -> str:
@@ -39,7 +40,8 @@ def confidence_state(preds: list[dict], th: dict) -> str:
         return "rejected"
     top = preds[0]
     p, nov = top["prob"], top.get("novelty")
-    margin = p - (preds[1]["prob"] if len(preds) > 1 else 0.0)
+    # + 1e-9: 0.6 - 0.5 is 0.0999... in floating point; a margin exactly at the cut-off counts as reaching it
+    margin = p - (preds[1]["prob"] if len(preds) > 1 else 0.0) + 1e-9
     if p < th["reject_prob"] or (nov is not None and nov > th["reject_novelty"]):
         return "rejected"
     if p >= th["confident_prob"] and margin >= th["confident_margin"] and (nov is None or nov <= th["confident_novelty"]):
@@ -47,7 +49,8 @@ def confidence_state(preds: list[dict], th: dict) -> str:
     return "uncertain"
 
 
-def _candidates(n_train: int, big: bool = False) -> dict[str, Pipeline]:
+def _candidates(n_train: int, big: bool = False, want: str | None = None) -> dict[str, Pipeline]:
+    """Model pipelines to choose from; ``want`` (a model asked for by name) is always included."""
     n_comp = max(2, min(64, n_train - 1))
 
     def pipe(clf):
@@ -61,8 +64,12 @@ def _candidates(n_train: int, big: bool = False) -> dict[str, Pipeline]:
         "svm": pipe(SVC(C=10.0, kernel="rbf", gamma="scale", probability=True, random_state=0)),
         "logreg": pipe(LogisticRegression(C=0.3, max_iter=600)),
     }
-    if not big:  # the MLP is the slowest candidate; skip it for large vocabularies
+    if not big or want == "mlp":  # the MLP is the slowest candidate; skip it for large vocabularies
         out["mlp"] = pipe(MLPClassifier(hidden_layer_sizes=(160,), alpha=1e-2, max_iter=400, random_state=0))
+    if (big and config.USE_CNN or want == "cnn") and seqnet.available():
+        # temporal 1D-CNN on the un-reduced sequence (PCA would destroy the time axis); for big vocabularies,
+        # where it generalises to new recording sessions much better than the SVM
+        out["cnn"] = Pipeline([("scale", StandardScaler()), ("clf", seqnet.SeqCNN(epochs=config.CNN_EPOCHS))])
     return out
 
 
@@ -87,10 +94,18 @@ class SignModel:
         d = float(np.min(np.linalg.norm(rows - z, axis=1)))
         return d / float(self.thresh[class_idx])
 
-    def predict(self, frames: list[dict], top_k: int = 3) -> list[dict]:
+    def predict(self, frames: list[dict], top_k: int = 3, allow: Callable[[str], bool] | None = None) -> list[dict]:
+        """Top-k signs, best first. ``allow`` restricts the answer to some signs (e.g. words only, so a moving
+        word sign is never read as a still fingerspelled letter); the kept probabilities are renormalised."""
         vec = frames_to_vector(frames)[None, :]
         proba = self.pipeline.predict_proba(vec)[0]
         classes = self.pipeline.classes_
+        if allow is not None:
+            keep = np.array([allow(self.labels[int(c)]) for c in classes])
+            if keep.any():
+                proba = np.where(keep, proba, 0.0)
+                proba = proba / max(float(proba.sum()), EPS_PROB)
+                top_k = min(top_k, int(keep.sum()))
         order = np.argsort(proba)[::-1][:top_k]
         out = [{"id": self.labels[int(classes[i])], "prob": float(proba[i])} for i in order]
         nov = self.novelty(vec, int(classes[order[0]]))
@@ -103,7 +118,7 @@ class SignModel:
                      "ref": self.ref, "ref_y": self.ref_y, "thresh": self.thresh}, path)
 
     @staticmethod
-    def load(path: Path) -> "SignModel":
+    def load(path: Path) -> SignModel:
         d = joblib.load(path)
         return SignModel(d["pipeline"], d["labels"], d["meta"], d.get("ref"), d.get("ref_y"), d.get("thresh"))
 
@@ -111,7 +126,8 @@ class SignModel:
 def _novelty_reference(final: Pipeline, x_clean: np.ndarray, y: np.ndarray, n_classes: int):
     """Per-class distance scale from leave-one-out nearest neighbours among the real samples."""
     z = final[:-1].transform(x_clean)
-    d = np.linalg.norm(z[:, None, :] - z[None, :, :], axis=2)
+    sq = (z.astype(np.float64) ** 2).sum(1)          # pairwise distances via the Gram matrix: N x N memory only
+    d = np.sqrt(np.maximum(sq[:, None] + sq[None, :] - 2.0 * (z @ z.T), 0.0))
     np.fill_diagonal(d, np.inf)
     nn = np.array([d[i, y == y[i]].min() if (y == y[i]).sum() > 1 else np.inf for i in range(len(y))])
     finite = nn[np.isfinite(nn)]
@@ -241,7 +257,7 @@ def train(
             if len(te) < 3 or len(seen) < 2:
                 continue
             xtr, ytr = train_matrix(tr)
-            pipe = _candidates(len(xtr), big)[best]
+            pipe = _candidates(len(xtr), big, best)[best]
             pipe.fit(xtr, ytr)
             ok = int((pipe.predict(x_clean[te]) == y[te]).sum())
             per[g] = {"accuracy": ok / len(te), "n_test": len(te)}
@@ -251,15 +267,15 @@ def train(
 
     say(f"Training final model ({best}) on all data", 0.88)
     xall, yall = train_matrix(list(range(len(y))))
-    final = _candidates(len(xall), big)[best]
+    final = _candidates(len(xall), big, best)[best]
     final.fit(xall, yall)
 
     # ---- report ------------------------------------------------------------
     report: dict = {
         "model": best,
         "labels": keep,
-        "n_real_samples": int(len(y)),
-        "n_training_vectors": int(len(yall)),
+        "n_real_samples": len(y),
+        "n_training_vectors": len(yall),
         "augment_per_sample": augment,
         "augment_requested": requested_augment,
         "samples_per_sign": {l: int(counts[l]) for l in keep},

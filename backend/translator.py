@@ -18,11 +18,35 @@ The rules are intentionally conservative; ``llm.refine`` can optionally polish t
 """
 from __future__ import annotations
 
+import re
+
 PRON_POSS = {"i": "my", "you": "your", "we": "our", "he": "his", "she": "her", "they": "their"}
 MOTION = {"go", "come", "walk", "run", "return", "travel", "move"}
 NO_TO = {"home", "here", "there", "back", "outside", "inside", "upstairs", "downstairs", "away"}
 LEADING_CONJ = {"if", "although", "unless"}
-OPENERS = {"please": "Please", "sorry": "Sorry,", "thanks": "Thanks,", "thank you": "Thank you,"}
+OPENERS = {"please": "Please", "sorry": "Sorry,", "thanks": "Thanks,", "thank you": "Thank you,",
+           "hello": "Hello,", "hi": "Hi,"}
+# greeting signs that are a whole utterance on their own
+GREETING_PHRASES = {"pleased": "Pleased to meet you."}
+ADJ_WORDS = {"alright", "fine", "okay"}          # signed as greetings, used like adjectives ("YOU ALRIGHT?")
+# nouns used without an article ("Mother is a doctor.", "I go to school.")
+KIN = {"mother", "father", "brother", "sister", "son", "daughter", "husband", "wife", "grandfather",
+       "grandmother", "parent", "family", "baby"}
+# places: "WE HOSPITAL" (no verb sign) means going there ("We go to the hospital.")
+PLACES = {"hospital", "school", "house", "home", "office", "bank", "market", "shop", "store", "restaurant",
+          "library", "court", "temple", "church", "train station", "station", "university", "park", "city",
+          "village", "college", "hostel", "canteen", "street", "road", "ground", "kitchen", "bathroom",
+          "bedroom"}
+# role nouns: "SHE TEACHER GOOD" describes her ("She is a good teacher."), it is not "her teacher"
+ROLES = {"teacher", "student", "doctor", "lawyer", "patient", "waiter", "secretary", "priest", "police", "manager",
+         "director", "engineer", "farmer", "nurse", "man", "woman", "boy", "girl", "child", "king", "queen",
+         "player", "friend", "neighbour", "principal"}
+# part of speech for vocabulary entries that have none (dictionary words added without a category)
+COLOURS = {"red", "green", "blue", "yellow", "black", "white", "brown", "pink", "orange", "grey", "gray"}
+THINGS = {"car", "bus", "train", "bicycle", "plane", "boat", "truck", "dog", "cat", "bird", "cow", "fish", "horse",
+          "book", "pen", "key", "bag", "table", "chair", "bed", "door", "window", "phone", "computer", "money",
+          "water", "food", "shirt", "shoes", "dress", "name"}
+BARE_PLACES = {"school", "home", "college", "church", "temple", "court", "university", "office"}
 IRREGULAR_PAST = {
     "go": "went", "come": "came", "eat": "ate", "drink": "drank", "write": "wrote", "read": "read",
     "have": "had", "know": "knew", "sit": "sat", "stand": "stood", "understand": "understood",
@@ -79,6 +103,14 @@ def _article(word: str) -> str:
     return ("an " if word[:1].lower() in "aeiou" else "a ") + word
 
 
+def _guess_pos(low: str) -> str:
+    if low in COLOURS:
+        return "adj"
+    if low in THINGS or low in KIN or low in PLACES or low in ROLES:
+        return "noun"
+    return "other"
+
+
 # ---- item preparation ------------------------------------------------------
 def _normalise(tokens, vocab: dict[str, dict]) -> list[dict]:
     items = []
@@ -87,9 +119,15 @@ def _normalise(tokens, vocab: dict[str, dict]) -> list[dict]:
         v = vocab.get(sid)
         if v is None:
             continue
-        pos = v.get("pos") or ("num" if v["kind"] == "digit" else "other")
+        text, kind = re.sub(r"\s*\(.*?\)", "", v["text"]).strip() or v["text"], v["kind"]
+        low = text.lower()
+        pos = v.get("pos") or ("num" if kind == "digit" else _guess_pos(low) if kind == "word" else "other")
+        if kind == "word" and low in GREETING_PHRASES:
+            text, kind = GREETING_PHRASES[low], "phrase"
+        elif kind == "word" and low in ADJ_WORDS:
+            pos = "adj"
         items.append({
-            "id": sid, "kind": v["kind"], "text": v["text"], "label": v.get("label", v["text"]), "pos": pos,
+            "id": sid, "kind": kind, "text": text, "label": v.get("label", v["text"]), "pos": pos,
             "question": bool(v.get("question")), "flags": {k: True for k, on in flags.items() if on},
         })
     return items
@@ -100,9 +138,7 @@ def _merge_runs(items: list[dict]) -> list[dict]:
     out: list[dict] = []
     for it in items:
         prev = out[-1] if out else None
-        if it["kind"] == "digit" and prev and prev["kind"] == "digit":
-            prev["text"] += it["text"]; prev["ids"].append(it["id"]); prev["label"] += it["label"]
-        elif it["kind"] == "letter" and prev and prev["kind"] == "letter":
+        if it["kind"] == "digit" and prev and prev["kind"] == "digit" or it["kind"] == "letter" and prev and prev["kind"] == "letter":
             prev["text"] += it["text"]; prev["ids"].append(it["id"]); prev["label"] += it["label"]
         else:
             cur = dict(it); cur["ids"] = [it["id"]]
@@ -149,6 +185,8 @@ def _clause(items: list[dict]) -> dict:
 
     vi = next((i for i, it in enumerate(rest) if it["pos"] == "verb"), None)
     pre, verb, post = (rest[:vi], rest[vi], rest[vi + 1:]) if vi is not None else (rest, None, [])
+    if verb is None:
+        pre = _possessives(pre)
 
     # subject: first pronoun, else first noun, among the words before the verb
     def pick_subject(seq):
@@ -168,7 +206,7 @@ def _clause(items: list[dict]) -> dict:
         base = verb["text"].lower()
         person = _person(subj)
         obj = _objects(others + post, base)
-        sx = [subj["text"]] if subj else []
+        sx = [_np(subj)] if subj else []
         if modal is not None:
             aux, main = modal["text"].lower(), base
         elif tense == "future":
@@ -192,6 +230,8 @@ def _clause(items: list[dict]) -> dict:
         # verbless clause: insert the copula
         person = _person(subj)
         comp = others
+        if subj is None and not comp and not whs:
+            return _finish(openers, time_txt, [], question, items)   # only "Hello", "Please" ...
         if subj is None and comp:
             subj, comp = comp[0], comp[1:]
             if subj["pos"] in ("adj", "num", "other") and not whs:
@@ -200,6 +240,10 @@ def _clause(items: list[dict]) -> dict:
                 body = wh_txt + (["not"] if neg else []) + parts
                 return _finish(openers, time_txt, body, question, items)
             person = _person(subj)
+        if subj is not None and not whs and any(c["pos"] == "other" for c in comp):
+            # a word of unknown role ("TEACHER HELP 12"): a copula would guess wrong, keep the signs literal
+            body = (["not"] if neg else []) + [subj["text"]] + [c["text"] for c in comp]
+            return _finish(openers, time_txt, body, question, items)
         if subj is not None and not comp and not whs:
             # a lone noun, name or pronoun: nothing to say about it
             return _finish(openers, time_txt, [subj["text"]], question, items)
@@ -207,8 +251,7 @@ def _clause(items: list[dict]) -> dict:
         auxw = ["will"] if tense == "future" else [be]
         main_be = ["be"] if tense == "future" else []
         notw = ["not"] if neg else []
-        ctext: list[str] = []
-        sub_txt = subj["text"] if subj else ""
+        sub_txt = _np(subj) if subj else ""
         if subj is not None and whs and comp and comp[0]["pos"] == "noun" and subj["pos"] in ("pron",):
             # "YOU NAME WHAT" -> "What is your name?"
             noun = comp[0]
@@ -217,17 +260,81 @@ def _clause(items: list[dict]) -> dict:
             body = wh_txt + auxw + notw + main_be + [PRON_POSS.get(subj["text"].lower(), subj["text"]), noun["text"]] \
                 + [c["text"] for c in comp[1:]]
             return _finish(openers, time_txt, body, question, items)
-        for c in comp:
-            if c["pos"] == "noun" and not whs and subj is not None and not c.get("proper") and c is comp[-1]:
-                ctext.append(_article(c["text"]))
+        place = comp[0] if len(comp) == 1 and _is_place(comp[0]) and subj["pos"] == "pron" else None
+        if place is not None and not whs:
+            # "WE HOSPITAL": ISL leaves the motion verb out -> "We go to the hospital."
+            go = "go"
+            if tense == "past" and not (neg or question):
+                verbw = ["went"]
+            elif tense == "future":
+                verbw = ["will"] + (["not"] if neg else []) + [go]
+            elif neg or question:
+                verbw = [("did" if tense == "past" else "does" if person == "3" else "do")] + (["not"] if neg else []) + [go]
             else:
-                ctext.append(c["text"])
+                verbw = [_third(go) if person == "3" else go]
+            dest = ["to", _place(place["text"])]
+            sx = [sub_txt]
+            body = ([verbw[0]] + sx + verbw[1:] + dest) if question else (sx + verbw + dest)
+            return _finish(openers, time_txt, body, question, items)
+        ctext = _complement(comp, article=not whs and subj is not None)
         sx = [sub_txt] if sub_txt else []
         if question:
             body = wh_txt + auxw + sx + notw + main_be + ctext
         else:
             body = sx + auxw + notw + main_be + ctext
     return _finish(openers, time_txt, body, question, items)
+
+
+def _possessives(seq: list[dict]) -> list[dict]:
+    """ISL has no possessive sign in "I MOTHER DOCTOR": a pronoun right before a noun, followed by more of the
+    clause, is a possessive ("My mother is a doctor."). "YOU TEACHER" (nothing after the noun) stays a subject."""
+    if len(seq) >= 3 and seq[0]["pos"] == "pron" and seq[1]["pos"] == "noun" and seq[0]["text"].lower() in PRON_POSS \
+            and seq[1]["text"].lower() not in ROLES:
+        np_ = dict(seq[1])
+        np_["text"] = f"{PRON_POSS[seq[0]['text'].lower()]} {seq[1]['text']}"
+        np_["det"] = True
+        return [np_] + seq[2:]
+    return seq
+
+
+def _np(it: dict) -> str:
+    """A subject noun phrase: common nouns get "the" ("The bus is slow."); names, kin terms, pronouns don't."""
+    t = it["text"]
+    if it["pos"] == "noun" and not it.get("proper") and not it.get("det") and t.lower() not in KIN:
+        return f"the {t}"
+    return t
+
+
+def _is_place(it: dict) -> bool:
+    return it["pos"] == "noun" and it["text"].lower() in PLACES
+
+
+def _place(t: str) -> str:
+    return t if t.lower() in BARE_PLACES else f"the {t}"
+
+
+def _complement(comp: list[dict], article: bool) -> list[str]:
+    """What follows the copula. Adjectives join a noun in either order ("GOOD TEACHER" / "TEACHER GOOD" ->
+    "a good teacher"); several adjectives are listed with "and" ("red and big")."""
+    nouns = [c for c in comp if c["pos"] == "noun"]
+    adjs = [c for c in comp if c["pos"] == "adj"]
+    rest = [c for c in comp if c["pos"] not in ("noun", "adj")]
+    if len(nouns) == 1 and not rest:
+        n = nouns[0]
+        phrase = " ".join([a["text"] for a in adjs] + [n["text"]])
+        if article and not n.get("proper") and not n.get("det"):
+            phrase = _article(phrase)
+        return [phrase]
+    if adjs and not nouns and not rest and len(adjs) >= 2:
+        words = [a["text"] for a in adjs]
+        return [", ".join(words[:-1]) + " and " + words[-1]]
+    out = []
+    for c in comp:
+        if c["pos"] == "noun" and article and not c.get("proper") and not c.get("det") and c is comp[-1]:
+            out.append(_article(c["text"]))
+        else:
+            out.append(c["text"])
+    return out
 
 
 def _objects(seq: list[dict], verb: str | None = None) -> list[str]:
@@ -247,6 +354,7 @@ def _objects(seq: list[dict], verb: str | None = None) -> list[str]:
             out += [PRON_POSS.get(it["text"].lower(), it["text"]), noun]; i += 2; continue
         if it["pos"] == "noun" and verb in MOTION and it["text"].lower() not in NO_TO and not (out and out[-1].lower() in PREPS):
             out.append("to")
+            out.append(_place(it["text"]) if _is_place(it) else it["text"]); i += 1; continue
         out.append(it["text"]); i += 1
     return out
 
@@ -256,6 +364,8 @@ PREPS = {"to", "in", "on", "at", "with", "from", "for", "of", "by", "about", "in
 
 def _finish(openers, time_txt, body, question, items) -> dict:
     words = [w for w in openers + body if w]
+    if words and not body:
+        words[-1] = words[-1].rstrip(",")
     if any("affirm" in it["flags"] for it in items) and not question and "not" not in words:
         words = ["yes,"] + words
     text = " ".join(words)
@@ -320,6 +430,14 @@ def assemble(tokens: list, vocab: dict[str, dict]) -> dict:
 
     for it in items:
         if it["kind"] == "phrase":
+            if [r["text"].lower() for r in run] in (["hello"], ["hi"]):
+                # "HELLO HOW-ARE-YOU" -> "Hello, how are you?" (one utterance, not two)
+                greet = run[0]
+                run = []
+                parts.append({"kind": "phrase", "text": f"{greet['text'].capitalize()}, {it['text'][0].lower()}{it['text'][1:]}",
+                              "ids": greet["ids"] + list(it["ids"]), "gloss": [greet["label"].upper(), it["label"].upper()],
+                              "flags": sorted(set(it["flags"]) | set(greet["flags"]))})
+                continue
             flush()
             parts.append({"kind": "phrase", "text": it["text"], "ids": list(it["ids"]),
                           "gloss": [it["label"].upper()], "flags": sorted(it["flags"])})

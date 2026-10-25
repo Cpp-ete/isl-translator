@@ -529,7 +529,7 @@ class Store:
                 return True
         return False
 
-    def delete_label_samples(self, label: str) -> int:  # noqa: D401
+    def delete_label_samples(self, label: str) -> int:
         d = self._label_dir(label)
         n = 0
         with self._lock:

@@ -46,3 +46,8 @@ Pronouns*/
 
 # --- packaged copies ---
 *.zip
+
+# test tool caches
+.coverage
+.hypothesis/
+.ruff_cache/

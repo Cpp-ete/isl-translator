@@ -43,8 +43,11 @@ MIN_PRESENT_FRAMES = 4       # need at least this many frames with a hand visibl
 MIN_SAMPLES_PER_SIGN = 3     # signs with fewer samples are excluded from training
 DEFAULT_AUGMENT = 10         # synthetic copies generated per real sample
 RANDOM_SEED = 7
+# Also try the temporal 1D-CNN (needs PyTorch) in model selection; ISL_USE_CNN=0 keeps the classic models only.
+USE_CNN = _env("ISL_USE_CNN", "1") != "0"
+CNN_EPOCHS = _int("ISL_CNN_EPOCHS", 25)
 
-VERSION = "2.0.2"
+VERSION = "2.1.0"
 MODEL_FILES = ("hand_landmarker.task", "pose_landmarker_lite.task", "face_landmarker.task")
 
 # Treat left-dominant signing as its mirror image (left-handed signers).

@@ -69,6 +69,10 @@
 
       <div class="card">
         <h2 class="label">Translation</h2>
+        <div class="modeswitch" role="radiogroup" aria-label="What are you signing?">
+          <label><input type="radio" name="signMode" id="modeWords" value="words" checked> Words &amp; sentences</label>
+          <label><input type="radio" name="signMode" id="modeSpell" value="spell"> Fingerspell (A&ndash;Z, 0&ndash;9)</label>
+        </div>
         <div id="sentenceLive" class="sentence empty" aria-live="polite">Start signing&hellip;</div>
         <div id="sentenceMethod" class="muted small"></div>
         <div id="uncertainNote" class="muted small hidden"></div>
@@ -90,6 +94,14 @@
           <button id="btnClear" class="btn ghost">Clear</button>
         </div>
         <div id="replyBox" class="reply hidden" role="status" aria-live="assertive"></div>
+      </div>
+
+      <div class="card" id="demoCard">
+        <h2 class="label">Demo words</h2>
+        <p class="muted small">The signs this model recognises best (<span id="demoMeasure">F1</span> shown) and sentences made only
+          from them. Press &#9654; to watch the movement in Text &rarr; Sign, then copy it.</p>
+        <div id="demoWords" class="chips" role="list" aria-label="Demo words"></div>
+        <ul id="demoSentences" class="demo-sentences"></ul>
       </div>
 
       <div class="card">

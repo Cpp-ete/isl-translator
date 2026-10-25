@@ -118,6 +118,24 @@ async function loadModel() {
   updateModelPill();
   renderReport(state.model.report);
   renderVocabView(state.vocab, state.model);
+  renderDemo().catch(() => {});
+}
+
+// Demo preset: strongest words + sentences built only from them; each can be replayed in Text -> Sign.
+function replayInTextToSign(text) {
+  $('t-sign').click();
+  $('signText').value = text;
+  showSigns();
+}
+
+async function renderDemo() {
+  const d = await api.demo();
+  $('demoCard').classList.toggle('hidden', !d.words.length);
+  $('demoMeasure').textContent = `F1 on ${d.measure}`;
+  $('demoWords').innerHTML = d.words.map((w) => `<span role="listitem"><button type="button" class="chip" data-say="${esc(w.label)}"
+    aria-label="Show the sign for ${esc(w.label)}">&#9654; ${esc(w.label)}<i>F1 ${w.f1.toFixed(2)}</i></button></span>`).join('');
+  $('demoSentences').innerHTML = d.sentences.map((x) => `<li><span class="gloss">${esc(x.gloss)}</span> &rarr; <b>${esc(x.text)}</b>
+    <button type="button" class="btn tiny" data-say="${esc(x.text)}" aria-label="Show the signs for: ${esc(x.text)}">&#9654; Show</button></li>`).join('');
 }
 
 function renderChecklist() {
@@ -271,8 +289,9 @@ async function finishSentence() {
 function recognize(frames, nm = null, { letterOnly = false } = {}) {
   return enqueue(async () => {
     try {
-      const { predictions: all } = await api.predict(frames, letterOnly ? 8 : 3);
-      const predictions = letterOnly ? all.filter((p) => p.kind === 'letter').slice(0, 3) : all;
+      // Words mode never answers with a letter or digit (a moving word sign must not become "A" or "5");
+      // fingerspelling mode only answers with letters and digits.
+      const { predictions } = await api.predict(frames, 3, letterOnly ? 'spell' : 'words');
       if (!predictions.length) { if (letterOnly) toast('No letter signs trained yet – add the alphabet pack and record it.', 'warn'); return; }
       const top = predictions[0];
       const second = predictions[1];
@@ -870,7 +889,13 @@ function bindUi() {
     $('calibBox').classList.add('hidden');
   });
   loadCalib();
-  $('setSpell').addEventListener('change', (e) => { state.settings.spell = e.target.checked; segmenter.reset(); holdSeg.reset(); updateChip(true); });
+  const setSpell = (on) => {
+    state.settings.spell = on;
+    $('setSpell').checked = on; $(on ? 'modeSpell' : 'modeWords').checked = true;
+    segmenter.reset(); holdSeg.reset(); updateChip(true);
+  };
+  $('setSpell').addEventListener('change', (e) => setSpell(e.target.checked));
+  document.querySelectorAll('input[name="signMode"]').forEach((r) => r.addEventListener('change', (e) => setSpell(e.target.value === 'spell')));
   $('setAI').addEventListener('change', (e) => { state.settings.useAI = e.target.checked; refreshPreview(); });
   $('setFace').addEventListener('change', async (e) => {
     state.settings.face = e.target.checked;
@@ -974,6 +999,7 @@ async function init() {
   });
   $('vocabFilter').addEventListener('input', () => renderVocabView(state.vocab, state.model));
   initScenarios((text) => { $('signText').value = text; showSigns(); });
+  for (const id of ['demoWords', 'demoSentences']) $(id).addEventListener('click', (e) => { const b = e.target.closest('[data-say]'); if (b) replayInTextToSign(b.dataset.say); });
   const params = new URLSearchParams(location.search);
   // first-run introduction; automated tests (?nocam) only see it when they ask for it (?intro)
   initOnboarding({ cameraCheck: camCheck, startCamera, isCameraOn: () => !!state.tracker?.running, force: params.has('intro'), auto: !NOCAM });
