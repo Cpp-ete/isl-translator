@@ -22,10 +22,22 @@ jobs:
           pip install -r requirements-dev.txt
           python -m playwright install --with-deps chromium
           python scripts/download_models.py || echo "models not downloaded - browser tests use test mode"
-      - name: Python tests
-        run: python -m pytest tests -q
-      - name: Node tests
-        run: node --test tests/*.mjs
+      - name: Static analysis (Ruff lint, Bandit security, pip-audit dependencies)
+        shell: bash   # -eo pipefail: a failing tool fails the step despite | tee
+        run: |
+          mkdir -p reports/ci
+          python -m ruff check backend | tee reports/ci/ruff.txt
+          python -m bandit -r backend scripts run.py -ll | tee reports/ci/bandit.txt   # fail on Medium+ only
+          python -m pip_audit -r requirements.txt | tee reports/ci/pip_audit.txt
+      - name: Python tests with coverage (JUnit XML + HTML)
+        run: >
+          python -m pytest tests -q --cov=backend --cov-branch --cov-report=term --cov-report=html:reports/ci/coverage_html
+          --cov-report=xml:reports/ci/coverage.xml --junitxml=reports/ci/junit_pytest.xml
+          --html=reports/ci/pytest_report.html --self-contained-html
+      - name: Node tests (JUnit XML)
+        run: >
+          node --test --test-reporter=spec --test-reporter-destination=stdout
+          --test-reporter=junit --test-reporter-destination=reports/ci/junit_node.xml tests/*.mjs
       - name: Browser end-to-end tests
         run: |
           python tests/e2e_browser.py
@@ -40,3 +52,9 @@ jobs:
           s = Store("ci-audit-data"); s.add_sample("1", [{"r": [0.0] * 63}], source="dataset:include")
           PY
           python scripts/licence_audit.py --data-dir ci-audit-data
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports
+          path: reports/ci/

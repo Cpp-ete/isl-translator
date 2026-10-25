@@ -6,7 +6,6 @@ synthetic landmark frames into the same pipeline the live camera uses.
 
 Run:  python tests/e2e_browser.py
 """
-import json
 import os
 import socket
 import subprocess
@@ -108,15 +107,33 @@ def main():
             def sign(sid):
                 page.evaluate("f => islApp.feed(f)", make_sample(by_id[sid], test_rng))
 
+            def hold(sid, n=24):
+                """Fingerspelling: one handshape held still (~0.8 s), as a person spells a letter or digit."""
+                f = [x for x in make_sample(by_id[sid], test_rng) if x.get("l") or x.get("r")][4]
+                jitter = lambda v: None if v is None else [c + float(test_rng.normal(0, 0.001)) for c in v]
+                page.evaluate("f => islApp.feed(f)", [{"l": jitter(f.get("l")), "r": jitter(f.get("r")), "p": f.get("p")}
+                                                      for _ in range(n)])
+
+            # Words & sentences mode never answers with a digit or letter: those are fingerspelled
             for sid in ["1", "2", "5"]:
                 sign(sid)
+            kinds = page.evaluate("islApp.state.tokens.map(t => t.kind)")
+            check("words mode never turns a sign into a digit/letter", not {"digit", "letter"} & set(kinds), str(kinds))
+            page.evaluate("islApp.state.tokens = []")
+
+            page.check("#modeSpell", force=True)
+            check("fingerspell switch turns on hold detection", page.evaluate("islApp.state.settings.spell === true"))
+            for sid in ["1", "2", "5"]:
+                hold(sid)
             chips = page.locator("#chips .chip").all_inner_texts()
-            check("3 digit signs recognised as chips", len(chips) == 3, str(chips))
+            check("3 digit signs fingerspelled as chips", len(chips) == 3, str(chips))
             page.wait_for_function("document.getElementById('sentenceLive').textContent.length > 0")
             page.click("#btnFinish")
             page.wait_for_function("document.querySelectorAll('#history li:not(.muted)').length === 1")
             first = page.locator("#history li").first.inner_text()
             check("digits merged into one number", first.startswith("125."), first)
+            page.check("#modeWords", force=True)
+            check("words switch turns hold detection off", page.evaluate("islApp.state.settings.spell === false"))
 
             sign("thank_you")
             sign("may_i_go_out")
@@ -125,10 +142,11 @@ def main():
             check("sentence auto-finalised after a pause", second.startswith("Thank you. May I go out?"), second)
 
             # accuracy over a batch of fresh signings in random order
-            order = list(test_rng.permutation(len(SIGNS) * 3) % len(SIGNS))
+            words = [x for x in SIGNS if not x.isdigit()]       # digits are covered by fingerspelling above
+            order = list(test_rng.permutation(len(words) * 4) % len(words))
             hits = 0
             for k in order:
-                sid = SIGNS[k]
+                sid = words[k]
                 page.evaluate("islApp.state.tokens = []")
                 sign(sid)
                 toks = page.evaluate("islApp.state.tokens.map(t => t.id)")

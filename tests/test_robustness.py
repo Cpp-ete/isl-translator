@@ -9,7 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 
 import benchmark  # noqa: E402
-from backend import config, model as model_mod  # noqa: E402
+from backend import model as model_mod  # noqa: E402
 from backend.features import dominant_side, parse_frames, trim  # noqa: E402
 from synthetic import make_sample, make_sign_specs  # noqa: E402
 

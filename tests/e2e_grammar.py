@@ -18,7 +18,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from synthetic import ASPECT, BODY_C, hand_points, make_sample, make_sign_specs  # noqa: E402
+from synthetic import BODY_C, hand_points, make_sample, make_sign_specs  # noqa: E402
 
 WORDS = ["w_you", "w_name", "w_what", "w_i", "w_understand", "w_happy", "w_water", "w_drink"]
 LETTERS = {"letter_a": [0, 1.2, 1.2, 1.2, 1.2], "letter_b": [1.0, 0, 0, 0, 0], "letter_c": [0.5, 0.6, 0.6, 0.6, 0.6],
