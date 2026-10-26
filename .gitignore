@@ -51,3 +51,5 @@ Pronouns*/
 .coverage
 .hypothesis/
 .ruff_cache/
+# Office lock files
+~$*

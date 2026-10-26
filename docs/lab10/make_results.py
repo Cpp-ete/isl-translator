@@ -34,10 +34,6 @@ def e2e(name):
     return int(m.group(1)), int(m.group(2))
 
 
-def git(*a):
-    return subprocess.run(["git", *a], cwd=ROOT, capture_output=True, text=True).stdout.strip()
-
-
 # ---- automated suites ------------------------------------------------------------------------------------------
 py_t, py_f, py_s = junit(D / "junit_pytest.xml")
 lab_py = cases(D / "junit_pytest.xml", r"test_lab10")
@@ -88,14 +84,19 @@ iv = trp["in_vocab_states"]
 ivn = iv["confident"] + iv["uncertain"] + iv["rejected"]
 shots = json.loads((D / "screenshots" / "screenshots_log.json").read_text())
 
-c_fix = git("log", "-1", "--format=%h", "--grep=Release 2.1")
-c_scripts = git("log", "-1", "--format=%h", "--grep=Scripts: fetch chosen")
-c_tests = git("log", "-1", "--format=%h", "--grep=Tests for SE Lab 10")
+VOCAB = {v["id"]: v["label"] for v in json.loads((ROOT / "data" / "vocab.json").read_text(encoding="utf-8"))}
+
+
+def name(sid: str) -> str:
+    """Readable sign name ("p_how_are_you" -> "How are you") from the app's vocabulary."""
+    return VOCAB.get(sid, sid.replace("w_", "").replace("_", " ").capitalize())
+
 
 def f3(x):
     return "n/a" if x is None else f"{x:.2f}"
 
-R = {"sections": {}}
+R = {"sections": {}, "cover": {"members": [["Chaitanya Goel", "2427030330"], ["Shruya Singh", "2427030357"],
+                                       ["Vaibhav Singh", "2427030499"]], "date": "26 October 2026"}}
 S = R["sections"]
 S["aim"] = ("To plan, design and execute systematic software tests (black-box and white-box) on the Indian Sign "
             "Language (ISL) Translator developed in Lab 1, using automated testing tools, and to record the defects "
@@ -129,7 +130,6 @@ S["tools"] = [
     ["Browser end-to-end", f"Playwright {ver('playwright')} (Chromium), axe-core", "Record, train, translate, camera, accessibility, phone layouts"],
     ["Performance", "scripts/loadtest.py (concurrent HTTP clients)", "Latency of /api/predict at 1, 3, 5 clients"],
     ["Static analysis", f"Ruff {ver('ruff')}, Bandit {ver('bandit')}, pip-audit {ver('pip-audit')}", "Lint, security issues, vulnerable dependencies"],
-    ["Continuous integration", "GitHub Actions", "All of the above on every push; reports as artifacts"],
 ]
 S["strategy"] = ("Requirements were mapped to test levels. Black-box techniques designed inputs from the specification; "
                  "white-box measurement used statement and branch coverage, and static analysis looked for risky code. "
@@ -154,8 +154,8 @@ S["design"] = [
          ["top_k", "0 / 1 / 3 / 10 / 11", "BVA", "422 / ok / ok / ok / 422", f"{L}::test_predict_top_k_boundaries"],
          ["Frames per sign", "0 / 400 (max) / 401", "BVA", "422 / ok / 422", f"{L}::test_predict_sequence_length"],
          ["Confidence cut-off", "At reject cut-off", "p = 0.30", "Uncertain (not rejected)", f"{L}::test_confidence_decision_table[TC-22]"],
-         ["Confidence cut-off", "Exactly at every confident cut-off", "0.60/0.10/1.5", "Confident", f"{L}::...[TC-23]; {J} TC-38"],
-         ["Recognition mode", "words / spell / all / invalid", "EP", "Only words / only letters / any / 422", f"{L}::test_predict_mode_partitions, test_tc09"],
+         ["Confidence cut-off", "Exactly at every confident cut-off", "0.60/0.10/1.5", "Confident", f"{L}::test_confidence_decision_table[TC-23]; {J} TC-38"],
+         ["Recognition mode", "words / spell / all / invalid", "EP", "Only words / only letters / any / 422", f"{L}::test_predict_mode_partitions; {L}::test_tc09_invalid_mode_rejected"],
          ["Request body", "Over the size limit", "> 2 MB", "413, no server error", f"{L}::test_tc32_oversized_body_rejected"],
          ["Sign id length", "Over-long id", "500 chars", "4xx before disk access", f"{L}::test_hostile_sign_ids[TC-30]"],
      ]},
@@ -167,11 +167,11 @@ S["design"] = [
      "widths": [0.45, 0.3, 0.3, 0.3, 0.3, 0.3, 1.4, 3.15],
      "rows": [
          ["R1", "N", "-", "-", "-", "-", "Not understood", f"{L}::test_confidence_decision_table[TC-16]; {J} TC-35"],
-         ["R2", "Y", "N", "-", "-", "-", "Not understood", f"{L}::...[TC-17]; {J} TC-35"],
-         ["R3", "Y", "Y", "Y", "Y", "Y", "Confident (shown, spoken)", f"{L}::...[TC-18]; {J} TC-36"],
-         ["R4", "Y", "Y", "Y", "N", "Y", "Uncertain (? , not spoken)", f"{L}::...[TC-19]; {J} TC-37"],
-         ["R5", "Y", "Y", "Y", "Y", "N", "Uncertain", f"{L}::...[TC-20]; {J} TC-37"],
-         ["R6", "Y", "Y", "N", "-", "-", "Uncertain", f"{L}::...[TC-21]; {J} TC-37"],
+         ["R2", "Y", "N", "-", "-", "-", "Not understood", f"{L}::test_confidence_decision_table[TC-17]; {J} TC-35"],
+         ["R3", "Y", "Y", "Y", "Y", "Y", "Confident (shown, spoken)", f"{L}::test_confidence_decision_table[TC-18]; {J} TC-36"],
+         ["R4", "Y", "Y", "Y", "N", "Y", "Uncertain (? , not spoken)", f"{L}::test_confidence_decision_table[TC-19]; {J} TC-37"],
+         ["R5", "Y", "Y", "Y", "Y", "N", "Uncertain", f"{L}::test_confidence_decision_table[TC-20]; {J} TC-37"],
+         ["R6", "Y", "Y", "N", "-", "-", "Uncertain", f"{L}::test_confidence_decision_table[TC-21]; {J} TC-37"],
          ["-", "", "", "", "", "", "No prediction at all: not understood", f"{L}::test_tc24_no_prediction_is_rejected"],
          ["R7", "", "", "", "", "", "Demo panel: held-out F1 of same model type wins over CV F1", f"{L}::test_tc52_demo_ranks_by_heldout_f1_when_available"],
      ]},
@@ -180,39 +180,39 @@ S["design"] = [
      "headers": ["From", "Event", "To", "Expected", "Test ID"],
      "widths": [0.8, 1.2, 0.75, 1.45, 2.3],
      "rows": [
-         ["Idle", "Hands raised", "Recording", "Capture starts", "segmenter.test.mjs: two signs separated by lowered hands"],
-         ["Recording", "Hands lowered", "Idle", "Sign ends and is translated", "segmenter.test.mjs: two signs ... -> two end events"],
-         ["Recording", "Hands held still", "Blocked", "Sign ends; no new sign until lowered", "segmenter.test.mjs: a raised hand that stops moving ..."],
-         ["Recording", "End sign / Space", "Blocked", "Sign ends now", "segmenter.test.mjs: forceEnd finishes the sign ..."],
+         ["Idle", "Hands raised", "Recording", "Capture starts", "segmenter.test.mjs: two signs separated by lowered hands -> two end events"],
+         ["Recording", "Hands lowered", "Idle", "Sign ends and is translated", "segmenter.test.mjs: two signs separated by lowered hands -> two end events"],
+         ["Recording", "Hands held still", "Blocked", "Sign ends; no new sign until lowered", "segmenter.test.mjs: a raised hand that stops moving ends the sign by itself"],
+         ["Recording", "End sign / Space", "Blocked", "Sign ends now", "segmenter.test.mjs: forceEnd finishes the sign in progress and is a no-op when idle"],
          ["Recording", "Sign too short", "Idle", "Discarded", "segmenter.test.mjs: short accidental raise is discarded"],
-         ["Blocked", "Hands lowered", "Idle", "Next sign works", "segmenter.test.mjs: forceEnd blocks re-triggering ..."],
+         ["Blocked", "Hands lowered", "Idle", "Next sign works", "segmenter.test.mjs: forceEnd blocks re-triggering until the hands are lowered"],
          ["Camera Off", "Start / Stop x4", "Running / Off", "Every restart works, models loaded once", "e2e_camera.py: app: 4 x start/stop all work"],
          ["No model", "Train, too little data", "Error", "Clear message, still no model", f"{L}::test_tc25_training_state_machine"],
-         ["Words mode", "Switch to Fingerspell", "Spell mode", "Hold detection on; digits as chips", "e2e_browser.py: fingerspell switch ..."],
+         ["Words mode", "Switch to Fingerspell", "Spell mode", "Hold detection on; digits as chips", "e2e_browser.py: fingerspell switch turns on hold detection"],
      ]},
     {"title": "4.4 Property-Based, Negative, Security and Performance Tests",
      "headers": ["Kind", "Property or case", "Test ID"],
      "widths": [1.1, 3.0, 2.4],
      "rows": [
-         ["Property", "Feature vector has a fixed length and only finite values (60 generated signs)", f"{P}::test_tc39_..."],
-         ["Property", "Moving or scaling the whole scene does not change the features", f"{P}::test_tc40_..."],
-         ["Property", "A mirrored (left-handed) sign gives the same features", f"{P}::test_tc41_..."],
-         ["Property", "Any sign sequence translates to a capitalised sentence; never crashes (400 cases)", f"{L}::test_tc26_..."],
-         ["Property", "Digit runs become one number; unknown signs never change the output", f"{L}::test_tc27, test_tc28"],
-         ["Negative", "No hand visible; malformed / NaN / huge coordinates", f"{L}::test_tc14, test_tc15"],
-         ["Negative", "Saved CNN model without PyTorch installed -> clear message", f"{L}::test_tc48_..."],
+         ["Property", "Feature vector has a fixed length and only finite values (60 generated signs)", f"{P}::test_tc39_feature_vector_fixed_length_and_finite"],
+         ["Property", "Moving or scaling the whole scene does not change the features", f"{P}::test_tc40_features_invariant_to_position_and_scale"],
+         ["Property", "A mirrored (left-handed) sign gives the same features", f"{P}::test_tc41_mirrored_left_handed_sign_matches"],
+         ["Property", "Any sign sequence translates to a capitalised sentence; never crashes (400 cases)", f"{L}::test_tc26_translation_is_always_a_sentence"],
+         ["Property", "Digit runs become one number; unknown signs never change the output", f"{L}::test_tc27_digit_runs_become_one_number; {L}::test_tc28_unknown_signs_are_ignored"],
+         ["Negative", "No hand visible; malformed / NaN / huge coordinates", f"{L}::test_tc14_no_hand_visible; {L}::test_tc15_malformed_landmarks"],
+         ["Negative", "Saved CNN model without PyTorch installed → clear message", f"{L}::test_tc48_model_needing_a_missing_package_is_explained"],
          ["Security", "Path traversal and Windows paths in sign ids", f"{L}::test_hostile_sign_ids[TC-29..31]"],
          ["Security", "import-folder: traversal, file instead of folder, missing folder", f"{L}::test_import_folder_hostile_paths[TC-49..51]"],
          ["Security", "Wrong access code, per-user tokens and lock-out", "test_hardening.py::test_access_code_required_and_checked, test_per_user_tokens_and_lockout"],
          ["Security", "Fuzzed request bodies never cause a 500", "test_hardening.py::test_fuzz_predict_and_samples_never_500"],
-         ["Performance", "Median /api/predict < 300 ms; 12-sign sentence < 5 ms", f"{L}::test_tc33, test_tc34"],
+         ["Performance", "Median /api/predict < 300 ms; 12-sign sentence < 5 ms", f"{L}::test_tc33_predict_latency; {L}::test_tc34_translate_latency"],
      ]},
     {"title": "4.5 Requirements to Tests (traceability)",
      "headers": ["Req.", "Requirement", "Test IDs", "Result"],
      "widths": [0.55, 2.55, 2.55, 0.85],
      "rows": [
          ["R1", "Words mode never outputs a letter or digit; Fingerspell mode only letters/digits", "TC-06..08, e2e_browser (2 checks)", "Pass"],
-         ["R2", "ISL gloss becomes correct English for the demo sentences", "test_grammar::test_demo_sentences_requested_for_lab10, TC-26..28", "Pass"],
+         ["R2", "ISL gloss becomes correct English for the demo sentences", "test_grammar.py::test_demo_sentences_requested_for_lab10, TC-26..28", "Pass"],
          ["R3", "Each sign is confident, uncertain (?, not spoken) or not understood", "TC-16..24, TC-35..38, e2e_pilot", "Pass"],
          ["R4", "Invalid input is rejected with a clear error, never a crash", "TC-01..05, 09, 11..15, 45, 48, fuzz test", "Pass"],
          ["R5", "Only consented, authenticated use; no file system escape", "TC-29..32, 49..51, test_hardening (access code)", "Pass"],
@@ -259,9 +259,10 @@ S["bandit"] = [
     ["B311 random", "Low", "scripts/loadtest.py:40, 51", "Accepted: picks test inputs, not security values."],
     ["B404/B603/B607 subprocess", "Low", "scripts/remote_zip.py:12, 118", "Accepted: fixed argument list, no shell, https URL checked."],
 ]
-S["coverage_intro"] = (f"pytest with coverage.py (statement and branch) over backend/. Statement coverage "
-                       f"{st_pct:.1f}% ({tot['covered_lines']} of {tot['num_statements']}), branch coverage {br_pct:.1f}% "
-                       f"({tot['covered_branches']} of {tot['num_branches']}).")
+S["coverage_intro"] = ("The reports in Fig 1 and Fig 3 show the combined statement and branch coverage "
+                       f"({tot['percent_covered']:.0f}%); statement coverage is {st_pct:.1f}% and branch coverage is {br_pct:.1f}%. "
+                       f"Measured with pytest and coverage.py over backend/: {tot['covered_lines']} of {tot['num_statements']} "
+                       f"statements and {tot['covered_branches']} of {tot['num_branches']} branches executed.")
 S["coverage"] = cov_rows
 if before:
     b_st = 100 * before["covered_lines"] / before["num_statements"]; b_br = 100 * before["covered_branches"] / before["num_branches"]
@@ -273,14 +274,13 @@ else:
 S["load"] = load
 S["load_note"] = ("Measured on the development laptop (CPU only) against the real 106-sign model, 15 different recorded "
                   "signs, 40 requests per client. Latency grows with the number of clients as expected for a single "
-                  "process server, and no request failed. The figures of the earlier draft (56/81, 113/160, 189/252 ms) "
-                  "were from the older SVM build.")
+                  "process server, and no request failed.")
 S["n_signs_after"] = rt["after"]["n_signs"]
 S["quality"] = [
     ["In-app 3-fold cross-validation, split by clip (optimistic)",
-     f"{100 * rt['before']['cv_accuracy']:.1f}% -> {100 * rt['after']['cv_accuracy']:.1f}% accuracy; macro-F1 "
-     f"{rt['before']['macro_f1']:.3f} -> {rt['after']['macro_f1']:.3f} ({rt['before']['n_signs']} -> {rt['after']['n_signs']} signs; "
-     f"model {rt['before']['model'].upper()} -> {rt['after']['model'].upper()})"],
+     f"{100 * rt['before']['cv_accuracy']:.1f}% → {100 * rt['after']['cv_accuracy']:.1f}% accuracy; macro-F1 "
+     f"{rt['before']['macro_f1']:.3f} → {rt['after']['macro_f1']:.3f} ({rt['before']['n_signs']} → {rt['after']['n_signs']} signs; "
+     f"model {rt['before']['model'].upper()} → {rt['after']['model'].upper()})"],
     ["Whole recording sessions held out, 5 folds (closer to a new signer)",
      f"{100 * sess['top1']:.1f}% top-1, {100 * sess['top3']:.1f}% top-3, macro-F1 {sess['macro_f1']:.3f} on {sess['n']} clips "
      f"(release 2.0 SVM: 43.4% / 62.7%)"],
@@ -288,7 +288,7 @@ S["quality"] = [
     ["Confidence states (recalibrated thresholds)",
      f"{100 * iv['rejected'] / ivn:.1f}% of real signs rejected; confident answers right "
      f"{100 * iv['confident_correct'] / iv['confident']:.1f}% ({iv['confident_correct']}/{iv['confident']})"],
-    ["Most confused (held-out sessions)", ", ".join(f"{c['true']}->{c['predicted']}".replace("w_", "") for c in allv["confusions"][:6])],
+    ["Most confused (held-out sessions)", ", ".join(f"{name(c['true'])} → {name(c['predicted'])}" for c in allv["confusions"][:6])],
 ]
 S["demo"] = [[w, f3(h["f1_cv_before"]), f3(h["f1_cv_after"]),
               ("+" if h["f1_cv_after"] - h["f1_cv_before"] >= 0 else "") + f"{h['f1_cv_after'] - h['f1_cv_before']:.2f}",
@@ -301,38 +301,37 @@ S["quality_note"] = ("Gate passed: the new model was kept. On held-out recording
                      "Weak, Good afternoon, We, She, Month, Monday, Good night, Rich, Cold).")
 S["defects"] = [
     ["D1", "A sign exactly at the confidence cut-off was shown as uncertain (0.6 - 0.5 = 0.0999... < 0.1 in floating point)",
-     "Boundary value analysis (TC-23)", "Medium", f"Tolerance added in Python and JS ({c_fix}); TC-23 and TC-38 pass"],
+     "Boundary value analysis (TC-23)", "Medium", "Small tolerance in the margin comparison (Python and JS); regression tests TC-23 (test_lab10.py) and TC-38 (confidence.test.mjs) pass"],
     ["D2", "Server stopped responding after about 32 requests when request logging filled an output pipe nobody read",
-     "End-to-end tests", "High", "Default log level WARNING (3138122); test_server_output.py added (1aeb7d4); passes"],
+     "End-to-end tests", "High", "Default log level set to WARNING; regression test test_server_output.py::test_default_server_output_does_not_fill_an_unread_pipe passes"],
     ["D3", "Recognised-sign list had an aria-label without a role; sign checkboxes labelled only by a tooltip",
-     "axe-core audit (e2e_pilot)", "Medium", "Role and labels added (151f31f); no serious/critical axe issues at 3 sizes"],
+     "axe-core audit (e2e_pilot)", "Medium", "Role and labels added; e2e_pilot.py axe-core checks show no serious/critical issues at 3 sizes"],
     ["D4", "Long speech-voice names widened the page by 46 px at 360 px; pinned header used about 150 px of 640 px",
-     "Playwright phone layout test", "Medium", "Layout fixed (151f31f); no overflow at 360, 768, 1400 px"],
+     "Playwright phone layout test", "Medium", "Long names wrap, header made compact; e2e_pilot.py layout checks show no overflow at 360, 768, 1400 px"],
     ["D5", "Adding a starter pack after importing a dataset created a second 'Sunday' or 'Thank you'",
-     "Import tests", "Low", "Imported signs reuse pack entries (3138122); test_imported_signs_reuse_pack_entries passes"],
+     "Import tests", "Low", "Imported signs reuse starter-pack entries; test_import_videos.py::test_imported_signs_reuse_pack_entries passes"],
     ["D6", "Restore into a Docker volume would fail: the mount point cannot be moved",
-     "Backup/restore test", "Medium", "Restore empties the folder in place after a safety copy (a108b27); test_backup_wipe_restore passes"],
+     "Backup/restore test", "Medium", "Restore empties the folder in place after a safety copy; test_hardening.py::test_backup_wipe_restore passes"],
     ["D7", "Translate tab answered word signs with letters and digits (training data mostly letters/digits)",
-     "Manual use, then e2e_browser", "High", f"Words & sentences / Fingerspell modes; 33 word signs added ({c_fix}); TC-06..08 and 2 e2e checks pass"],
+     "Manual use, then e2e_browser", "High", "Words & sentences / Fingerspell modes; 33 word signs added; TC-06..08 (test_lab10.py) and 2 e2e_browser.py checks pass"],
     ["D8", "Grammar: I MOTHER DOCTOR gave 'I am mother a doctor.', HELLO alone 'Hello, are.', HELLO HOW-ARE-YOU two sentences",
-     "Designed sentence tests", "Medium", f"Possessive, opener and greeting rules ({c_fix}); test_grammar (7 new tests) passes"],
+     "Designed sentence tests", "Medium", "Possessive, opener and greeting rules; test_grammar.py::test_demo_sentences_requested_for_lab10 and 6 more new tests pass"],
     ["D9", "train(model_name='cnn') raised KeyError for vocabularies of 40 signs or fewer",
-     "Unit test for the CNN (coverage gap)", "Medium", f"Named model always offered ({c_fix}); test_model_asked_for_by_name passes"],
+     "Unit test for the CNN (coverage gap)", "Medium", "A model asked for by name is always offered; test_seqnet.py::test_model_asked_for_by_name_is_always_available passes"],
     ["D10", "Saved CNN model on a machine without PyTorch silently showed 'not trained'; PyTorch missing from requirements",
-     "Review of the clean-install path", "High", f"torch added to requirements.txt, clear error message ({c_fix}); TC-48 passes"],
+     "Review of the clean-install path", "High", "PyTorch (CPU) added to requirements.txt; clear error message; TC-48 (test_lab10.py) passes"],
     ["D11", "Download scripts accepted any URL scheme (Bandit B310); 9 vulnerable transitive packages",
-     "Bandit, pip-audit", "Medium", f"https-only checks ({c_scripts}); packages upgraded; scans clean"],
+     "Bandit, pip-audit", "Medium", "https-only checks in the scripts; packages upgraded; Bandit and pip-audit re-scans clean"],
 ]
 S["figures"] = [
-    {"file": "screenshots/a_pytest.png", "width": 6.2, "caption": f"Fig 1: pytest run - {py_t - py_f} passed, with the coverage table (terminal output of the final run, rendered)"},
-    {"file": "screenshots/b_node_e2e.png", "width": 5.6, "caption": "Fig 2: Node tests and the four Playwright suites (terminal output of the final run, rendered)"},
-    {"file": "screenshots/c_coverage.png", "width": 5.2, "caption": "Fig 3: coverage.py HTML report, summary page (docs/lab10/coverage_html)"},
-    {"file": "screenshots/d_translate_words_mode.png", "width": 6.0,
+    {"file": "screenshots/a_pytest.png", "width": 4.9, "caption": f"Fig 1: pytest run - {py_t - py_f} passed, with the coverage table (terminal output of the final run, rendered)"},
+    {"file": "screenshots/b_node_e2e.png", "width": 4.7, "caption": "Fig 2: Node tests and the four Playwright suites (terminal output of the final run, rendered)"},
+    {"file": "screenshots/c_coverage.png", "width": 4.6, "caption": "Fig 3: coverage.py HTML report, summary page (docs/lab10/coverage_html)"},
+    {"file": "screenshots/d_translate_words_mode.png", "width": 5.7,
      "caption": ("Fig 4: Words & sentences mode, recorded clips of MONDAY WE QUIET replayed through the camera pipeline: "
-                 + ", ".join(f"{i.replace('w_', '').title()} {s} {p}%" for i, s, p in shots[-1]['recognised'])
-                 + f" -> \"{shots[-1]['sentence']}\" (the uncertain sign is shown with ? and not spoken)")},
-    {"file": "screenshots/e_text_to_sign.png", "width": 4.8, "caption": "Fig 5: Text to Sign replaying \"Hello, how are you?\" from recordings"},
-    {"file": "screenshots/f_github_actions.png", "width": 5.3, "caption": "Fig 6: GitHub Actions run of the pushed commit (gh run output, rendered; browser screenshot TO BE TAKEN by the student)"},
+                 + ", ".join(f"{name(i)} {s} {p}%" for i, s, p in shots[-1]['recognised'])
+                 + f" → \"{shots[-1]['sentence']}\" (the uncertain sign is shown with ? and not spoken)")},
+    {"file": "screenshots/e_text_to_sign.png", "width": 4.2, "caption": "Fig 5: Text to Sign replaying \"Hello, how are you?\" from recordings"},
 ]
 S["conclusion"] = [
     (f"The ISL Translator was tested at unit, API, browser and non-functional levels with automated tools: {py_t} pytest tests, "
@@ -365,10 +364,10 @@ S["commands"] = [
     r".venv\Scripts\pip-audit -r requirements.txt     .venv\Scripts\pip-audit --local",
     r".venv\Scripts\python scripts\evaluate.py --model cnn --apply     (held-out evaluation, thresholds)",
     r".venv\Scripts\python tests\lab10_screenshots.py w_monday w_we quiet     (Fig 4, Fig 5)",
-    r".venv\Scripts\python docs\lab10\make_results.py  &&  python docs\lab10\build_record.py <draft> results.json <out>",
+    r".venv\Scripts\python docs\lab10\make_results.py   then   .venv\Scripts\python docs\lab10\build_record.py",
 ]
 R["raw"] = {"pytest": [py_t, py_f, py_s], "lab_py": len(lab_py), "node": [node_t, node_f], "lab_js": len(lab_js),
             "e2e": e2e_res, "coverage": [round(st_pct, 1), round(br_pct, 1)], "bandit": sev, "load": load,
-            "commits": [c_fix, c_scripts, c_tests]}
+            }
 (D / "results.json").write_text(json.dumps(R, indent=1, ensure_ascii=False), encoding="utf-8")
 print(json.dumps(R["raw"], indent=1))

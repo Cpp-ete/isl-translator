@@ -52,11 +52,6 @@
     "Static analysis",
     "Ruff 0.17.2, Bandit 1.9.4, pip-audit 2.10.1",
     "Lint, security issues, vulnerable dependencies"
-   ],
-   [
-    "Continuous integration",
-    "GitHub Actions",
-    "All of the above on every push; reports as artifacts"
    ]
   ],
   "strategy": "Requirements were mapped to test levels. Black-box techniques designed inputs from the specification; white-box measurement used statement and branch coverage, and static analysis looked for risky code. Browser tests feed landmark data into the same pipeline the live camera uses (a simulated camera), so the record, train and translate flow runs without a person. Real webcam behaviour is outside this strategy.",
@@ -154,14 +149,14 @@
       "Exactly at every confident cut-off",
       "0.60/0.10/1.5",
       "Confident",
-      "test_lab10.py::...[TC-23]; confidence.test.mjs TC-38"
+      "test_lab10.py::test_confidence_decision_table[TC-23]; confidence.test.mjs TC-38"
      ],
      [
       "Recognition mode",
       "words / spell / all / invalid",
       "EP",
       "Only words / only letters / any / 422",
-      "test_lab10.py::test_predict_mode_partitions, test_tc09"
+      "test_lab10.py::test_predict_mode_partitions; test_lab10.py::test_tc09_invalid_mode_rejected"
      ],
      [
       "Request body",
@@ -221,7 +216,7 @@
       "-",
       "-",
       "Not understood",
-      "test_lab10.py::...[TC-17]; confidence.test.mjs TC-35"
+      "test_lab10.py::test_confidence_decision_table[TC-17]; confidence.test.mjs TC-35"
      ],
      [
       "R3",
@@ -231,7 +226,7 @@
       "Y",
       "Y",
       "Confident (shown, spoken)",
-      "test_lab10.py::...[TC-18]; confidence.test.mjs TC-36"
+      "test_lab10.py::test_confidence_decision_table[TC-18]; confidence.test.mjs TC-36"
      ],
      [
       "R4",
@@ -241,7 +236,7 @@
       "N",
       "Y",
       "Uncertain (? , not spoken)",
-      "test_lab10.py::...[TC-19]; confidence.test.mjs TC-37"
+      "test_lab10.py::test_confidence_decision_table[TC-19]; confidence.test.mjs TC-37"
      ],
      [
       "R5",
@@ -251,7 +246,7 @@
       "Y",
       "N",
       "Uncertain",
-      "test_lab10.py::...[TC-20]; confidence.test.mjs TC-37"
+      "test_lab10.py::test_confidence_decision_table[TC-20]; confidence.test.mjs TC-37"
      ],
      [
       "R6",
@@ -261,7 +256,7 @@
       "-",
       "-",
       "Uncertain",
-      "test_lab10.py::...[TC-21]; confidence.test.mjs TC-37"
+      "test_lab10.py::test_confidence_decision_table[TC-21]; confidence.test.mjs TC-37"
      ],
      [
       "-",
@@ -308,28 +303,28 @@
       "Hands raised",
       "Recording",
       "Capture starts",
-      "segmenter.test.mjs: two signs separated by lowered hands"
+      "segmenter.test.mjs: two signs separated by lowered hands -> two end events"
      ],
      [
       "Recording",
       "Hands lowered",
       "Idle",
       "Sign ends and is translated",
-      "segmenter.test.mjs: two signs ... -> two end events"
+      "segmenter.test.mjs: two signs separated by lowered hands -> two end events"
      ],
      [
       "Recording",
       "Hands held still",
       "Blocked",
       "Sign ends; no new sign until lowered",
-      "segmenter.test.mjs: a raised hand that stops moving ..."
+      "segmenter.test.mjs: a raised hand that stops moving ends the sign by itself"
      ],
      [
       "Recording",
       "End sign / Space",
       "Blocked",
       "Sign ends now",
-      "segmenter.test.mjs: forceEnd finishes the sign ..."
+      "segmenter.test.mjs: forceEnd finishes the sign in progress and is a no-op when idle"
      ],
      [
       "Recording",
@@ -343,7 +338,7 @@
       "Hands lowered",
       "Idle",
       "Next sign works",
-      "segmenter.test.mjs: forceEnd blocks re-triggering ..."
+      "segmenter.test.mjs: forceEnd blocks re-triggering until the hands are lowered"
      ],
      [
       "Camera Off",
@@ -364,7 +359,7 @@
       "Switch to Fingerspell",
       "Spell mode",
       "Hold detection on; digits as chips",
-      "e2e_browser.py: fingerspell switch ..."
+      "e2e_browser.py: fingerspell switch turns on hold detection"
      ]
     ]
    },
@@ -384,37 +379,37 @@
      [
       "Property",
       "Feature vector has a fixed length and only finite values (60 generated signs)",
-      "test_lab10_properties.py::test_tc39_..."
+      "test_lab10_properties.py::test_tc39_feature_vector_fixed_length_and_finite"
      ],
      [
       "Property",
       "Moving or scaling the whole scene does not change the features",
-      "test_lab10_properties.py::test_tc40_..."
+      "test_lab10_properties.py::test_tc40_features_invariant_to_position_and_scale"
      ],
      [
       "Property",
       "A mirrored (left-handed) sign gives the same features",
-      "test_lab10_properties.py::test_tc41_..."
+      "test_lab10_properties.py::test_tc41_mirrored_left_handed_sign_matches"
      ],
      [
       "Property",
       "Any sign sequence translates to a capitalised sentence; never crashes (400 cases)",
-      "test_lab10.py::test_tc26_..."
+      "test_lab10.py::test_tc26_translation_is_always_a_sentence"
      ],
      [
       "Property",
       "Digit runs become one number; unknown signs never change the output",
-      "test_lab10.py::test_tc27, test_tc28"
+      "test_lab10.py::test_tc27_digit_runs_become_one_number; test_lab10.py::test_tc28_unknown_signs_are_ignored"
      ],
      [
       "Negative",
       "No hand visible; malformed / NaN / huge coordinates",
-      "test_lab10.py::test_tc14, test_tc15"
+      "test_lab10.py::test_tc14_no_hand_visible; test_lab10.py::test_tc15_malformed_landmarks"
      ],
      [
       "Negative",
-      "Saved CNN model without PyTorch installed -> clear message",
-      "test_lab10.py::test_tc48_..."
+      "Saved CNN model without PyTorch installed → clear message",
+      "test_lab10.py::test_tc48_model_needing_a_missing_package_is_explained"
      ],
      [
       "Security",
@@ -439,7 +434,7 @@
      [
       "Performance",
       "Median /api/predict < 300 ms; 12-sign sentence < 5 ms",
-      "test_lab10.py::test_tc33, test_tc34"
+      "test_lab10.py::test_tc33_predict_latency; test_lab10.py::test_tc34_translate_latency"
      ]
     ]
    },
@@ -467,7 +462,7 @@
      [
       "R2",
       "ISL gloss becomes correct English for the demo sentences",
-      "test_grammar::test_demo_sentences_requested_for_lab10, TC-26..28",
+      "test_grammar.py::test_demo_sentences_requested_for_lab10, TC-26..28",
       "Pass"
      ],
      [
@@ -629,7 +624,7 @@
     "Accepted: fixed argument list, no shell, https URL checked."
    ]
   ],
-  "coverage_intro": "pytest with coverage.py (statement and branch) over backend/. Statement coverage 91.3% (2081 of 2280), branch coverage 82.6% (573 of 694).",
+  "coverage_intro": "The reports in Fig 1 and Fig 3 show the combined statement and branch coverage (89%); statement coverage is 91.3% and branch coverage is 82.6%. Measured with pytest and coverage.py over backend/: 2081 of 2280 statements and 573 of 694 branches executed.",
   "coverage": [
    [
     "app.py",
@@ -768,12 +763,12 @@
     "0"
    ]
   ],
-  "load_note": "Measured on the development laptop (CPU only) against the real 106-sign model, 15 different recorded signs, 40 requests per client. Latency grows with the number of clients as expected for a single process server, and no request failed. The figures of the earlier draft (56/81, 113/160, 189/252 ms) were from the older SVM build.",
+  "load_note": "Measured on the development laptop (CPU only) against the real 106-sign model, 15 different recorded signs, 40 requests per client. Latency grows with the number of clients as expected for a single process server, and no request failed.",
   "n_signs_after": 106,
   "quality": [
    [
     "In-app 3-fold cross-validation, split by clip (optimistic)",
-    "84.9% -> 92.2% accuracy; macro-F1 0.835 -> 0.909 (73 -> 106 signs; model SVM -> CNN)"
+    "84.9% → 92.2% accuracy; macro-F1 0.835 → 0.909 (73 → 106 signs; model SVM → CNN)"
    ],
    [
     "Whole recording sessions held out, 5 folds (closer to a new signer)",
@@ -789,7 +784,7 @@
    ],
    [
     "Most confused (held-out sessions)",
-    "thursday->old, minute->fast, evening->good_evening, healthy->p_hoare_you, afternoon->hello, hour->time"
+    "Thursday → Old, Minute → Fast, Evening → Good evening, Healthy → How are you, Afternoon → Hello, Hour → Time"
    ]
   ],
   "demo": [
@@ -864,109 +859,104 @@
     "A sign exactly at the confidence cut-off was shown as uncertain (0.6 - 0.5 = 0.0999... < 0.1 in floating point)",
     "Boundary value analysis (TC-23)",
     "Medium",
-    "Tolerance added in Python and JS (9b3fe93); TC-23 and TC-38 pass"
+    "Small tolerance in the margin comparison (Python and JS); regression tests TC-23 (test_lab10.py) and TC-38 (confidence.test.mjs) pass"
    ],
    [
     "D2",
     "Server stopped responding after about 32 requests when request logging filled an output pipe nobody read",
     "End-to-end tests",
     "High",
-    "Default log level WARNING (3138122); test_server_output.py added (1aeb7d4); passes"
+    "Default log level set to WARNING; regression test test_server_output.py::test_default_server_output_does_not_fill_an_unread_pipe passes"
    ],
    [
     "D3",
     "Recognised-sign list had an aria-label without a role; sign checkboxes labelled only by a tooltip",
     "axe-core audit (e2e_pilot)",
     "Medium",
-    "Role and labels added (151f31f); no serious/critical axe issues at 3 sizes"
+    "Role and labels added; e2e_pilot.py axe-core checks show no serious/critical issues at 3 sizes"
    ],
    [
     "D4",
     "Long speech-voice names widened the page by 46 px at 360 px; pinned header used about 150 px of 640 px",
     "Playwright phone layout test",
     "Medium",
-    "Layout fixed (151f31f); no overflow at 360, 768, 1400 px"
+    "Long names wrap, header made compact; e2e_pilot.py layout checks show no overflow at 360, 768, 1400 px"
    ],
    [
     "D5",
     "Adding a starter pack after importing a dataset created a second 'Sunday' or 'Thank you'",
     "Import tests",
     "Low",
-    "Imported signs reuse pack entries (3138122); test_imported_signs_reuse_pack_entries passes"
+    "Imported signs reuse starter-pack entries; test_import_videos.py::test_imported_signs_reuse_pack_entries passes"
    ],
    [
     "D6",
     "Restore into a Docker volume would fail: the mount point cannot be moved",
     "Backup/restore test",
     "Medium",
-    "Restore empties the folder in place after a safety copy (a108b27); test_backup_wipe_restore passes"
+    "Restore empties the folder in place after a safety copy; test_hardening.py::test_backup_wipe_restore passes"
    ],
    [
     "D7",
     "Translate tab answered word signs with letters and digits (training data mostly letters/digits)",
     "Manual use, then e2e_browser",
     "High",
-    "Words & sentences / Fingerspell modes; 33 word signs added (9b3fe93); TC-06..08 and 2 e2e checks pass"
+    "Words & sentences / Fingerspell modes; 33 word signs added; TC-06..08 (test_lab10.py) and 2 e2e_browser.py checks pass"
    ],
    [
     "D8",
     "Grammar: I MOTHER DOCTOR gave 'I am mother a doctor.', HELLO alone 'Hello, are.', HELLO HOW-ARE-YOU two sentences",
     "Designed sentence tests",
     "Medium",
-    "Possessive, opener and greeting rules (9b3fe93); test_grammar (7 new tests) passes"
+    "Possessive, opener and greeting rules; test_grammar.py::test_demo_sentences_requested_for_lab10 and 6 more new tests pass"
    ],
    [
     "D9",
     "train(model_name='cnn') raised KeyError for vocabularies of 40 signs or fewer",
     "Unit test for the CNN (coverage gap)",
     "Medium",
-    "Named model always offered (9b3fe93); test_model_asked_for_by_name passes"
+    "A model asked for by name is always offered; test_seqnet.py::test_model_asked_for_by_name_is_always_available passes"
    ],
    [
     "D10",
     "Saved CNN model on a machine without PyTorch silently showed 'not trained'; PyTorch missing from requirements",
     "Review of the clean-install path",
     "High",
-    "torch added to requirements.txt, clear error message (9b3fe93); TC-48 passes"
+    "PyTorch (CPU) added to requirements.txt; clear error message; TC-48 (test_lab10.py) passes"
    ],
    [
     "D11",
     "Download scripts accepted any URL scheme (Bandit B310); 9 vulnerable transitive packages",
     "Bandit, pip-audit",
     "Medium",
-    "https-only checks (45e8eed); packages upgraded; scans clean"
+    "https-only checks in the scripts; packages upgraded; Bandit and pip-audit re-scans clean"
    ]
   ],
   "figures": [
    {
     "file": "screenshots/a_pytest.png",
-    "width": 6.2,
+    "width": 4.9,
     "caption": "Fig 1: pytest run - 136 passed, with the coverage table (terminal output of the final run, rendered)"
    },
    {
     "file": "screenshots/b_node_e2e.png",
-    "width": 5.6,
+    "width": 4.7,
     "caption": "Fig 2: Node tests and the four Playwright suites (terminal output of the final run, rendered)"
    },
    {
     "file": "screenshots/c_coverage.png",
-    "width": 5.2,
+    "width": 4.6,
     "caption": "Fig 3: coverage.py HTML report, summary page (docs/lab10/coverage_html)"
    },
    {
     "file": "screenshots/d_translate_words_mode.png",
-    "width": 6.0,
-    "caption": "Fig 4: Words & sentences mode, recorded clips of MONDAY WE QUIET replayed through the camera pipeline: Monday uncertain 97%, We confident 95%, Quiet confident 98% -> \"We are quiet.\" (the uncertain sign is shown with ? and not spoken)"
+    "width": 5.7,
+    "caption": "Fig 4: Words & sentences mode, recorded clips of MONDAY WE QUIET replayed through the camera pipeline: Monday uncertain 97%, We confident 95%, Quiet confident 98% → \"We are quiet.\" (the uncertain sign is shown with ? and not spoken)"
    },
    {
     "file": "screenshots/e_text_to_sign.png",
-    "width": 4.8,
+    "width": 4.2,
     "caption": "Fig 5: Text to Sign replaying \"Hello, how are you?\" from recordings"
-   },
-   {
-    "file": "screenshots/f_github_actions.png",
-    "width": 5.3,
-    "caption": "Fig 6: GitHub Actions run of the pushed commit (gh run output, rendered; browser screenshot TO BE TAKEN by the student)"
    }
   ],
   "conclusion": [
@@ -990,8 +980,25 @@
    ".venv\\Scripts\\pip-audit -r requirements.txt     .venv\\Scripts\\pip-audit --local",
    ".venv\\Scripts\\python scripts\\evaluate.py --model cnn --apply     (held-out evaluation, thresholds)",
    ".venv\\Scripts\\python tests\\lab10_screenshots.py w_monday w_we quiet     (Fig 4, Fig 5)",
-   ".venv\\Scripts\\python docs\\lab10\\make_results.py  &&  python docs\\lab10\\build_record.py <draft> results.json <out>"
+   ".venv\\Scripts\\python docs\\lab10\\make_results.py   then   .venv\\Scripts\\python docs\\lab10\\build_record.py"
   ]
+ },
+ "cover": {
+  "members": [
+   [
+    "Chaitanya Goel",
+    "2427030330"
+   ],
+   [
+    "Shruya Singh",
+    "2427030357"
+   ],
+   [
+    "Vaibhav Singh",
+    "2427030499"
+   ]
+  ],
+  "date": "26 October 2026"
  },
  "raw": {
   "pytest": [
@@ -1054,11 +1061,6 @@
     "95 ms",
     "0"
    ]
-  ],
-  "commits": [
-   "9b3fe93",
-   "45e8eed",
-   "332c1eb"
   ]
  }
 }

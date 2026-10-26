@@ -1,9 +1,11 @@
-"""Builds Lab10_Software_Testing_Record_FINAL.docx from the draft record and docs/lab10/results.json.
+"""Builds Lab10_Software_Testing_Record_FINAL.docx from the record template and docs/lab10/results.json.
 
 Keeps the draft's cover page, styles (Times New Roman 12), page layout and table look (Table Grid, grey bold
 header, 10.5 pt cells) and rewrites the body from "Aim:" onwards with measured results only.
 
-    python docs/lab10/build_record.py <draft.docx> <results.json> <out.docx>
+    python docs/lab10/build_record.py [template.docx results.json out.docx]
+    (defaults: docs/lab10/Lab10_record_template.docx, docs/lab10/results.json,
+     docs/lab10/Lab10_Software_Testing_Record_FINAL.docx)
 """
 import copy
 import json
@@ -17,7 +19,9 @@ from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Inches, Pt
 
-DRAFT, RESULTS, OUT = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3])
+_HERE = Path(__file__).resolve().parent
+DRAFT, RESULTS, OUT = (Path(a) for a in sys.argv[1:4]) if len(sys.argv) > 3 else (
+    _HERE / "Lab10_record_template.docx", _HERE / "results.json", _HERE / "Lab10_Software_Testing_Record_FINAL.docx")
 R = json.loads(RESULTS.read_text(encoding="utf-8"))
 HERE = RESULTS.parent
 doc = Document(str(DRAFT))
@@ -122,6 +126,7 @@ def table(headers, rows, widths, size=10.5):
         for c, v, w in zip(row_cells, vals, widths):
             c.width = Inches(w)
             c.paragraphs[0].paragraph_format.space_after = Pt(0)
+            c.paragraphs[0].paragraph_format.keep_with_next = True   # never leave a header row alone at a page end
             _run(c.paragraphs[0], str(v), bold=True, size=size)
             _shade(c, "D9D9D9")
     _repeat_header(t.rows[0])
@@ -157,6 +162,19 @@ def page_break():
 
 
 S = R["sections"]
+
+# ---- cover: "Submitted by" block under the title -------------------------------------------------------------
+sub = doc.add_paragraph()
+_run(sub, "Submitted by:", bold=True, size=12)
+sub.paragraph_format.space_before = Pt(6)
+sub.paragraph_format.space_after = Pt(3)
+sub.paragraph_format.keep_with_next = True
+table(["Name", "Registration No."], R["cover"]["members"], [3.0, 2.2], size=12)
+dt = doc.add_paragraph()
+_run(dt, "Date: ", bold=True, size=12)
+_run(dt, R["cover"]["date"], size=12)
+dt.paragraph_format.space_after = Pt(4)
+
 heading("Aim:")
 text(S["aim"])
 heading("Software Under Test:")
@@ -190,7 +208,7 @@ table(["Suite", "Scope", "Result"], S["suites"], [2.0, 3.0, 1.5])
 text([("Result summary: ", True), (S["suites_summary"], False)])
 heading("5.2 Static analysis")
 table(["Tool", "Finding"], S["static"], [1.4, 5.1])
-text("Bandit findings and what was done with each (final scan, backend/, scripts/, run.py):", size=11)
+text("Bandit findings and what was done with each (final scan, backend/, scripts/, run.py):", size=11).paragraph_format.keep_with_next = True
 table(["Finding", "Sev.", "File:line", "Action"], S["bandit"], [1.35, 0.6, 1.75, 2.8], size=9.5)
 heading("5.3 Code coverage")
 text(S["coverage_intro"])
@@ -203,13 +221,13 @@ text(S["load_note"], size=11)
 heading("5.5 Recognition quality (model evaluation)")
 table(["Evaluation", "Result"], S["quality"], [2.7, 3.8], size=10)
 text("Demo words, F1 from the trainer's cross-validation (same measure for both models); gate: keep the new model "
-     "only if every demo word has F1 ≥ 0.80.", size=11)
+     "only if every demo word has F1 ≥ 0.80.", size=11).paragraph_format.keep_with_next = True
 table(["Sign", "F1 before (73 signs)", f"F1 after ({S['n_signs_after']} signs)", "Change", "≥ 0.80"], S["demo"],
       [1.6, 1.4, 1.4, 1.0, 1.1], size=10)
 text(S["quality_note"], size=11)
 
 heading("6. Defect Log")
-table(["ID", "Defect", "Found by", "Sev.", "Fix (commit) and retest"], S["defects"], [0.4, 2.15, 1.15, 0.65, 2.15], size=9.5)
+table(["ID", "Defect", "Found by", "Sev.", "Fix and retest"], S["defects"], [0.4, 2.15, 1.15, 0.65, 2.15], size=9.5)
 
 heading("7. Screenshots of the Test Runs")
 for f in S["figures"]:
