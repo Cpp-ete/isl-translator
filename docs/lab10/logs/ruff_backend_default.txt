@@ -1,0 +1,447 @@
+I001 [*] Import block is un-sorted or un-formatted
+  --> backend\app.py:2:1
+   |
+ 1 |   """FastAPI application: dataset, training, recognition, sentence assembly, consent and pilot tooling."""
+ 2 | / from __future__ import annotations
+ 3 | |
+ 4 | | import json
+ 5 | | import threading
+ 6 | | import time
+ 7 | | import warnings
+ 8 | | from pathlib import Path
+ 9 | | from typing import Annotated, Literal
+10 | |
+11 | | from fastapi import FastAPI, HTTPException, Request, Response
+12 | | from fastapi.responses import JSONResponse
+13 | | from fastapi.staticfiles import StaticFiles
+14 | | from pydantic import BaseModel, ConfigDict, Field
+15 | |
+16 | | from . import config, demo, llm, model as model_mod, reverse, scenarios as scen
+17 | | from .people import AGE_BANDS, CONSENT_TEXT, CONSENT_VERSION, HANDS, SIGNER_RE, People
+18 | | from .security import COOKIE, OPEN_PATHS, BodyLimit, FailureLimiter, check_code, setup_logging
+19 | | from .store import Store, datasets
+20 | | from .translator import assemble
+   | |________________________________^
+21 |
+22 |   SPELL_KINDS = ("letter", "digit")   # fingerspelled: static handshapes, recognised in "spell" mode
+   |
+help: Organize imports
+   |
+15 |
+   - from . import config, demo, llm, model as model_mod, reverse, scenarios as scen
+16 + from . import config, demo, llm, reverse
+17 + from . import model as model_mod
+18 + from . import scenarios as scen
+19 | from .people import AGE_BANDS, CONSENT_TEXT, CONSENT_VERSION, HANDS, SIGNER_RE, People
+   - from .security import COOKIE, OPEN_PATHS, BodyLimit, FailureLimiter, check_code, setup_logging
+20 + from .security import (
+21 +     COOKIE,
+22 +     OPEN_PATHS,
+23 +     BodyLimit,
+24 +     FailureLimiter,
+25 +     check_code,
+26 +     setup_logging,
+27 + )
+28 | from .store import Store, datasets
+   |
+
+BLE001 Do not catch blind exception: `Exception`
+   --> backend\app.py:226:16
+    |
+224 |             self.state["result"] = res
+225 |             self.state["done"] = self.state["total"]
+226 |         except Exception as e:  # shown in the UI
+    |                ^^^^^^^^^
+227 |             self.state["error"] = str(e)
+228 |         finally:
+    |
+
+BLE001 Do not catch blind exception: `Exception`
+   --> backend\app.py:250:20
+    |
+248 |                 self.model = model_mod.SignModel.load(self.path)
+249 |                 self.state["report"] = self.model.meta.get("report")
+250 |             except Exception:  # corrupted or incompatible: ignore, user can retrain
+    |                    ^^^^^^^^^
+251 |                 self.model = None
+    |
+
+BLE001 Do not catch blind exception: `Exception`
+   --> backend\app.py:282:16
+    |
+280 |             log.info("trained", extra={"fields": {"signs": len(mdl.labels), "samples": report["n_real_samples"],
+281 |                                                   "seconds": round(time.time() - t0, 1)}})
+282 |         except Exception as e:  # surfaced to the UI
+    |                ^^^^^^^^^
+283 |             self.state["error"] = str(e)
+284 |             log.warning("training_failed", extra={"fields": {"error": type(e).__name__}})
+    |
+
+RUF100 [*] Unused `noqa` directive (non-enabled: `E731`)
+   --> backend\app.py:479:94
+    |
+477 |             src = m.get("source") or "untagged"
+478 |             out[src] = out.get(src, 0) + 1
+479 |         info = lambda s: reg.get(s.split(":", 1)[1] if s.startswith("dataset:") else s, {})  # noqa: E731
+    |                                                                                              ^^^^^^^^^^^^
+480 |         return [{"source": s, "samples": n, "licence": info(s).get("licence", "unknown - check before commercial use"),
+481 |                  "title": info(s).get("title", s)} for s, n in sorted(out.items())]
+    |
+help: Remove unused `noqa` directive
+    |
+478 |             out[src] = out.get(src, 0) + 1
+    -         info = lambda s: reg.get(s.split(":", 1)[1] if s.startswith("dataset:") else s, {})  # noqa: E731
+479 +         info = lambda s: reg.get(s.split(":", 1)[1] if s.startswith("dataset:") else s, {})
+480 |         return [{"source": s, "samples": n, "licence": info(s).get("licence", "unknown - check before commercial use"),
+    |
+
+BLE001 Do not catch blind exception: `Exception`
+   --> backend\app.py:675:16
+    |
+673 |         try:
+674 |             return store.import_zip(data)
+675 |         except Exception as e:
+    |                ^^^^^^^^^
+676 |             raise HTTPException(400, f"import failed: {e}")
+    |
+
+UP037 [*] Remove quotes from type annotation
+  --> backend\backup.py:85:24
+   |
+83 |         return out
+84 |
+85 |     def start(self) -> "DailyBackup":
+   |                        ^^^^^^^^^^^^^
+86 |         def loop():
+87 |             while not self._stop.is_set():
+   |
+help: Remove quotes
+   |
+84 |
+   -     def start(self) -> "DailyBackup":
+85 +     def start(self) -> DailyBackup:
+86 |         def loop():
+   |
+
+BLE001 Do not catch blind exception: `Exception`
+  --> backend\llm.py:79:12
+   |
+77 |         data = r.json()
+78 |         text = "".join(b.get("text", "") for b in data.get("content", []) if b.get("type") == "text").strip()
+79 |     except Exception:  # network, JSON, timeout: fall back to the rules
+   |            ^^^^^^^^^
+80 |         return None
+81 |     text = text.strip().strip('"').strip()
+   |
+
+UP035 [*] Import from `collections.abc` instead: `Callable`
+  --> backend\model.py:14:1
+   |
+12 | from dataclasses import dataclass
+13 | from pathlib import Path
+14 | from typing import Callable
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+15 |
+16 | import joblib
+   |
+help: Import from `collections.abc`
+   |
+13 | from pathlib import Path
+   - from typing import Callable
+14 + from collections.abc import Callable
+15 |
+   |
+
+UP037 [*] Remove quotes from type annotation
+   --> backend\model.py:120:29
+    |
+119 |     @staticmethod
+120 |     def load(path: Path) -> "SignModel":
+    |                             ^^^^^^^^^^^
+121 |         d = joblib.load(path)
+122 |         return SignModel(d["pipeline"], d["labels"], d["meta"], d.get("ref"), d.get("ref_y"), d.get("thresh"))
+    |
+help: Remove quotes
+    |
+119 |     @staticmethod
+    -     def load(path: Path) -> "SignModel":
+120 +     def load(path: Path) -> SignModel:
+121 |         d = joblib.load(path)
+    |
+
+RUF046 [*] Value being cast to `int` is already an integer
+   --> backend\model.py:276:27
+    |
+274 |         "model": best,
+275 |         "labels": keep,
+276 |         "n_real_samples": int(len(y)),
+    |                           ^^^^^^^^^^^
+277 |         "n_training_vectors": int(len(yall)),
+278 |         "augment_per_sample": augment,
+    |
+help: Remove unnecessary `int` call
+    |
+275 |         "labels": keep,
+    -         "n_real_samples": int(len(y)),
+276 +         "n_real_samples": len(y),
+277 |         "n_training_vectors": int(len(yall)),
+    |
+
+RUF046 [*] Value being cast to `int` is already an integer
+   --> backend\model.py:277:31
+    |
+275 |         "labels": keep,
+276 |         "n_real_samples": int(len(y)),
+277 |         "n_training_vectors": int(len(yall)),
+    |                               ^^^^^^^^^^^^^^
+278 |         "augment_per_sample": augment,
+279 |         "augment_requested": requested_augment,
+    |
+help: Remove unnecessary `int` call
+    |
+276 |         "n_real_samples": int(len(y)),
+    -         "n_training_vectors": int(len(yall)),
+277 +         "n_training_vectors": len(yall),
+278 |         "augment_per_sample": augment,
+    |
+
+UP017 [*] Use `datetime.UTC` alias
+  --> backend\people.py:48:25
+   |
+47 | def _now() -> str:
+48 |     return datetime.now(timezone.utc).isoformat(timespec="seconds")
+   |                         ^^^^^^^^^^^^
+help: Convert to `datetime.UTC` alias
+   |
+13 | import threading
+   - from datetime import datetime, timezone
+14 + from datetime import datetime, timezone, UTC
+15 | from pathlib import Path
+--------------------------------------------------------------------------------
+47 | def _now() -> str:
+   -     return datetime.now(timezone.utc).isoformat(timespec="seconds")
+48 +     return datetime.now(UTC).isoformat(timespec="seconds")
+49 |
+   |
+
+PLR0402 [*] Use `from torch import nn` in lieu of alias
+  --> backend\seqnet.py:26:12
+   |
+24 | def _net(n_feat: int, n_cls: int, hidden: int):
+25 |     import torch
+26 |     import torch.nn as nn
+   |            ^^^^^^^^^^^^^^
+27 |
+28 |     class CNN(nn.Module):
+   |
+help: Replace with `from torch import nn`
+   |
+25 |     import torch
+   -     import torch.nn as nn
+26 +     from torch import nn
+27 |
+   |
+
+SIM905 [*] Consider using a list literal instead of `str.split`
+  --> backend\store.py:90:52
+   |
+90 |   _FOOD_BODY = [(w.capitalize(), w, "noun") for w in (
+   |  ____________________________________________________^
+91 | |     "rice roti bread milk tea coffee juice egg fruit vegetable apple banana mango sugar salt breakfast lunch dinner "
+92 | |     "head face eye ear nose mouth tooth hand finger leg foot heart stomach hair body").split()]
+   | |______________________________________________________________________________________________^
+93 |   _COLOURS_NUMBERS = [(w.capitalize(), w, "adj") for w in "red blue green yellow black white orange pink brown grey".split()] + [
+94 |       (w.capitalize(), w, "other") for w in "ten twenty thirty forty fifty hundred thousand first second last half zero".split()]
+   |
+help: Replace with list literal
+   |
+89 |
+   - _FOOD_BODY = [(w.capitalize(), w, "noun") for w in (
+   -     "rice roti bread milk tea coffee juice egg fruit vegetable apple banana mango sugar salt breakfast lunch dinner "
+   -     "head face eye ear nose mouth tooth hand finger leg foot heart stomach hair body").split()]
+90 + _FOOD_BODY = [(w.capitalize(), w, "noun") for w in ["rice", "roti", "bread", "milk", "tea", "coffee", "juice", "egg", "fruit", "vegetable", "apple", "banana", "mango", "sugar", "salt", "breakfast", "lunch", "dinner", "head", "face", "eye", "ear", "nose", "mouth", "tooth", "hand", "finger", "leg", "foot", "heart", "stomach", "hair", "body"]]
+91 | _COLOURS_NUMBERS = [(w.capitalize(), w, "adj") for w in "red blue green yellow black white orange pink brown grey".split()] + [
+   |
+
+SIM905 [*] Consider using a list literal instead of `str.split`
+  --> backend\store.py:93:57
+   |
+91 |     "rice roti bread milk tea coffee juice egg fruit vegetable apple banana mango sugar salt breakfast lunch dinner "
+92 |     "head face eye ear nose mouth tooth hand finger leg foot heart stomach hair body").split()]
+93 | _COLOURS_NUMBERS = [(w.capitalize(), w, "adj") for w in "red blue green yellow black white orange pink brown grey".split()] + [
+   |                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+94 |     (w.capitalize(), w, "other") for w in "ten twenty thirty forty fifty hundred thousand first second last half zero".split()]
+95 | _MORE_VERBS = [(w.capitalize(), w, "verb") for w in (
+   |
+help: Replace with list literal
+   |
+92 |     "head face eye ear nose mouth tooth hand finger leg foot heart stomach hair body").split()]
+   - _COLOURS_NUMBERS = [(w.capitalize(), w, "adj") for w in "red blue green yellow black white orange pink brown grey".split()] + [
+93 + _COLOURS_NUMBERS = [(w.capitalize(), w, "adj") for w in ["red", "blue", "green", "yellow", "black", "white", "orange", "pink", "brown", "grey"]] + [
+94 |     (w.capitalize(), w, "other") for w in "ten twenty thirty forty fifty hundred thousand first second last half zero".split()]
+   |
+
+SIM905 [*] Consider using a list literal instead of `str.split`
+  --> backend\store.py:94:43
+   |
+92 |     "head face eye ear nose mouth tooth hand finger leg foot heart stomach hair body").split()]
+93 | _COLOURS_NUMBERS = [(w.capitalize(), w, "adj") for w in "red blue green yellow black white orange pink brown grey".split()] + [
+94 |     (w.capitalize(), w, "other") for w in "ten twenty thirty forty fifty hundred thousand first second last half zero".split()]
+   |                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+95 | _MORE_VERBS = [(w.capitalize(), w, "verb") for w in (
+96 |     "bring send receive show teach explain choose pick put keep lose find look listen hear feel love hate hope "
+   |
+help: Replace with list literal
+   |
+93 | _COLOURS_NUMBERS = [(w.capitalize(), w, "adj") for w in "red blue green yellow black white orange pink brown grey".split()] + [
+   -     (w.capitalize(), w, "other") for w in "ten twenty thirty forty fifty hundred thousand first second last half zero".split()]
+94 +     (w.capitalize(), w, "other") for w in ["ten", "twenty", "thirty", "forty", "fifty", "hundred", "thousand", "first", "second", "last", "half", "zero"]]
+95 | _MORE_VERBS = [(w.capitalize(), w, "verb") for w in (
+   |
+
+SIM905 [*] Consider using a list literal instead of `str.split`
+   --> backend\store.py:95:53
+    |
+ 93 |   _COLOURS_NUMBERS = [(w.capitalize(), w, "adj") for w in "red blue green yellow black white orange pink brown grey".split()] + [
+ 94 |       (w.capitalize(), w, "other") for w in "ten twenty thirty forty fifty hundred thousand first second last half zero".split()]
+ 95 |   _MORE_VERBS = [(w.capitalize(), w, "verb") for w in (
+    |  _____________________________________________________^
+ 96 | |     "bring send receive show teach explain choose pick put keep lose find look listen hear feel love hate hope "
+ 97 | |     "believe agree refuse allow stay leave arrive return begin end win fail pass practice join invite pay sell "
+ 98 | |     "cook wash clean wear carry push pull throw catch climb swim sing dance draw paint cut break fix build").split()]
+    | |____________________________________________________________________________________________________________________^
+ 99 |   _MORE_NOUNS_ADJ = [(w.capitalize(), w, "noun") for w in (
+100 |       "paper notebook bag table chair door window board computer laptop internet email message class subject "
+    |
+help: Replace with list literal
+   |
+94 |     (w.capitalize(), w, "other") for w in "ten twenty thirty forty fifty hundred thousand first second last half zero".split()]
+   - _MORE_VERBS = [(w.capitalize(), w, "verb") for w in (
+   -     "bring send receive show teach explain choose pick put keep lose find look listen hear feel love hate hope "
+   -     "believe agree refuse allow stay leave arrive return begin end win fail pass practice join invite pay sell "
+   -     "cook wash clean wear carry push pull throw catch climb swim sing dance draw paint cut break fix build").split()]
+95 + _MORE_VERBS = [(w.capitalize(), w, "verb") for w in ["bring", "send", "receive", "show", "teach", "explain", "choose", "pick", "put", "keep", "lose", "find", "look", "listen", "hear", "feel", "love", "hate", "hope", "believe", "agree", "refuse", "allow", "stay", "leave", "arrive", "return", "begin", "end", "win", "fail", "pass", "practice", "join", "invite", "pay", "sell", "cook", "wash", "clean", "wear", "carry", "push", "pull", "throw", "catch", "climb", "swim", "sing", "dance", "draw", "paint", "cut", "break", "fix", "build"]]
+96 | _MORE_NOUNS_ADJ = [(w.capitalize(), w, "noun") for w in (
+   |
+
+SIM905 [*] Consider using a list literal instead of `str.split`
+   --> backend\store.py:99:57
+    |
+ 97 |       "believe agree refuse allow stay leave arrive return begin end win fail pass practice join invite pay sell "
+ 98 |       "cook wash clean wear carry push pull throw catch climb swim sing dance draw paint cut break fix build").split()]
+ 99 |   _MORE_NOUNS_ADJ = [(w.capitalize(), w, "noun") for w in (
+    |  _________________________________________________________^
+100 | |     "paper notebook bag table chair door window board computer laptop internet email message class subject "
+101 | |     "course lecture marks result fee form certificate project group team job work holiday festival birthday "
+102 | |     "problem idea reason help rule law government village road station train ticket doctor nurse police shop "
+103 | |     "temple hospital room kitchen garden weather rain sun cold hot").split()] + [(w.capitalize(), w, "adj") for w in (
+    | |____________________________________________________________________________^
+104 |       "new old young beautiful ugly clean dirty rich poor strong weak fast slow tall short heavy light dark "
+105 |       "important free expensive cheap safe dangerous angry afraid lonely proud same different right wrong true").split()]
+    |
+help: Replace with list literal
+    |
+98  |     "cook wash clean wear carry push pull throw catch climb swim sing dance draw paint cut break fix build").split()]
+    - _MORE_NOUNS_ADJ = [(w.capitalize(), w, "noun") for w in (
+    -     "paper notebook bag table chair door window board computer laptop internet email message class subject "
+    -     "course lecture marks result fee form certificate project group team job work holiday festival birthday "
+    -     "problem idea reason help rule law government village road station train ticket doctor nurse police shop "
+    -     "temple hospital room kitchen garden weather rain sun cold hot").split()] + [(w.capitalize(), w, "adj") for w in (
+99  + _MORE_NOUNS_ADJ = [(w.capitalize(), w, "noun") for w in ["paper", "notebook", "bag", "table", "chair", "door", "window", "board", "computer", "laptop", "internet", "email", "message", "class", "subject", "course", "lecture", "marks", "result", "fee", "form", "certificate", "project", "group", "team", "job", "work", "holiday", "festival", "birthday", "problem", "idea", "reason", "help", "rule", "law", "government", "village", "road", "station", "train", "ticket", "doctor", "nurse", "police", "shop", "temple", "hospital", "room", "kitchen", "garden", "weather", "rain", "sun", "cold", "hot"]] + [(w.capitalize(), w, "adj") for w in (
+100 |     "new old young beautiful ugly clean dirty rich poor strong weak fast slow tall short heavy light dark "
+    |
+
+SIM905 [*] Consider using a list literal instead of `str.split`
+   --> backend\store.py:103:118
+    |
+101 |       "course lecture marks result fee form certificate project group team job work holiday festival birthday "
+102 |       "problem idea reason help rule law government village road station train ticket doctor nurse police shop "
+103 |       "temple hospital room kitchen garden weather rain sun cold hot").split()] + [(w.capitalize(), w, "adj") for w in (
+    |  ______________________________________________________________________________________________________________________^
+104 | |     "new old young beautiful ugly clean dirty rich poor strong weak fast slow tall short heavy light dark "
+105 | |     "important free expensive cheap safe dangerous angry afraid lonely proud same different right wrong true").split()]
+    | |______________________________________________________________________________________________________________________^
+106 |   _PHRASES = [
+107 |       ("How are you", "How are you?", True), ("I am fine", "I am fine.", False), ("Nice to meet you", "Nice to meet you.", False),
+    |
+help: Replace with list literal
+    |
+102 |     "problem idea reason help rule law government village road station train ticket doctor nurse police shop "
+    -     "temple hospital room kitchen garden weather rain sun cold hot").split()] + [(w.capitalize(), w, "adj") for w in (
+    -     "new old young beautiful ugly clean dirty rich poor strong weak fast slow tall short heavy light dark "
+    -     "important free expensive cheap safe dangerous angry afraid lonely proud same different right wrong true").split()]
+103 +     "temple hospital room kitchen garden weather rain sun cold hot").split()] + [(w.capitalize(), w, "adj") for w in ["new", "old", "young", "beautiful", "ugly", "clean", "dirty", "rich", "poor", "strong", "weak", "fast", "slow", "tall", "short", "heavy", "light", "dark", "important", "free", "expensive", "cheap", "safe", "dangerous", "angry", "afraid", "lonely", "proud", "same", "different", "right", "wrong", "true"]]
+104 | _PHRASES = [
+    |
+
+SIM905 [*] Consider using a list literal instead of `str.split`
+   --> backend\store.py:135:31
+    |
+135 |   _PROPER = {w.lower() for w in """Agra Ahemedabad Allah Amritsar Andhra Pradesh Angel Antarctica April August Assam Asia Africa Aust…
+    |  _______________________________^
+136 | | Bengali Bhopal Bible Bihar Buddha Chandigarh Chennai China Cochin Coimbatore Christian Christmas Darwin Dasara December Delhi Dhobi…
+137 | | England Europe February France Friday Ganapathi Germany Goa Gujarati Gujarat Guwahati Hanuman Haryana Himachal Hindi Hindu Holi Hyd…
+138 | | Jain January Jammu Kashmir Jesus Jew July June Jupiter Kannada Kanpur Karnataka Kerala Kolkata Krishna Lucknow Madhya Maharashtra M…
+139 | | March Mars Mary May Mercury Monday Mumbai Muslim Mysore Nepal Neptune North America November Ooty Oriya October Pakistan Parsi Patn…
+140 | | Quran Rajasthan Ram Ramzan Russia Saturday Saturn September Shiva Sikh Simla Singapore South Sri Lanka Sunday Surat Tamil Nadu Telu…
+141 | | Urdu Uttar Pradesh Varanasi Vadodara Venus Wednesday West Bengal Indies Zone""".split()}
+    | |_______________________________________________________________________________________^
+142 |   _DICT_FILE = Path(__file__).with_name("dictionary_words.txt")
+    |
+help: Replace with list literal
+    |
+134 |
+    - _PROPER = {w.lower() for w in """Agra Ahemedabad Allah Amritsar Andhra Pradesh Angel Antarctica April August Assam Asia Africa Australia Banaras Bangalore Bangladesh
+    - Bengali Bhopal Bible Bihar Buddha Chandigarh Chennai China Cochin Coimbatore Christian Christmas Darwin Dasara December Delhi Dhobi Diwali Dubai Easter
+    - England Europe February France Friday Ganapathi Germany Goa Gujarati Gujarat Guwahati Hanuman Haryana Himachal Hindi Hindu Holi Hyderabad Idd India Israel
+    - Jain January Jammu Kashmir Jesus Jew July June Jupiter Kannada Kanpur Karnataka Kerala Kolkata Krishna Lucknow Madhya Maharashtra Mahavir Malayalam Marathi
+    - March Mars Mary May Mercury Monday Mumbai Muslim Mysore Nepal Neptune North America November Ooty Oriya October Pakistan Parsi Patna Pluto Pongal Punjab Pune
+    - Quran Rajasthan Ram Ramzan Russia Saturday Saturn September Shiva Sikh Simla Singapore South Sri Lanka Sunday Surat Tamil Nadu Telugu Thursday Tuesday Uranus
+    - Urdu Uttar Pradesh Varanasi Vadodara Venus Wednesday West Bengal Indies Zone""".split()}
+135 + _PROPER = {w.lower() for w in ["Agra", "Ahemedabad", "Allah", "Amritsar", "Andhra", "Pradesh", "Angel", "Antarctica", "April", "August", "Assam", "Asia", "Africa", "Australia", "Banaras", "Bangalore", "Bangladesh", "Bengali", "Bhopal", "Bible", "Bihar", "Buddha", "Chandigarh", "Chennai", "China", "Cochin", "Coimbatore", "Christian", "Christmas", "Darwin", "Dasara", "December", "Delhi", "Dhobi", "Diwali", "Dubai", "Easter", "England", "Europe", "February", "France", "Friday", "Ganapathi", "Germany", "Goa", "Gujarati", "Gujarat", "Guwahati", "Hanuman", "Haryana", "Himachal", "Hindi", "Hindu", "Holi", "Hyderabad", "Idd", "India", "Israel", "Jain", "January", "Jammu", "Kashmir", "Jesus", "Jew", "July", "June", "Jupiter", "Kannada", "Kanpur", "Karnataka", "Kerala", "Kolkata", "Krishna", "Lucknow", "Madhya", "Maharashtra", "Mahavir", "Malayalam", "Marathi", "March", "Mars", "Mary", "May", "Mercury", "Monday", "Mumbai", "Muslim", "Mysore", "Nepal", "Neptune", "North", "America", "November", "Ooty", "Oriya", "October", "Pakistan", "Parsi", "Patna", "Pluto", "Pongal", "Punjab", "Pune", "Quran", "Rajasthan", "Ram", "Ramzan", "Russia", "Saturday", "Saturn", "September", "Shiva", "Sikh", "Simla", "Singapore", "South", "Sri", "Lanka", "Sunday", "Surat", "Tamil", "Nadu", "Telugu", "Thursday", "Tuesday", "Uranus", "Urdu", "Uttar", "Pradesh", "Varanasi", "Vadodara", "Venus", "Wednesday", "West", "Bengal", "Indies", "Zone"]}
+136 | _DICT_FILE = Path(__file__).with_name("dictionary_words.txt")
+    |
+
+RUF100 [*] Unused `noqa` directive (non-enabled: `D401`)
+   --> backend\store.py:532:57
+    |
+530 |         return False
+531 |
+532 |     def delete_label_samples(self, label: str) -> int:  # noqa: D401
+    |                                                         ^^^^^^^^^^^^
+533 |         d = self._label_dir(label)
+534 |         n = 0
+    |
+help: Remove unused `noqa` directive
+    |
+531 |
+    -     def delete_label_samples(self, label: str) -> int:  # noqa: D401
+532 +     def delete_label_samples(self, label: str) -> int:
+533 |         d = self._label_dir(label)
+    |
+
+SIM114 [*] Combine `if` branches using logical `or` operator
+   --> backend\translator.py:141:9
+    |
+139 |       for it in items:
+140 |           prev = out[-1] if out else None
+141 | /         if it["kind"] == "digit" and prev and prev["kind"] == "digit":
+142 | |             prev["text"] += it["text"]; prev["ids"].append(it["id"]); prev["label"] += it["label"]
+143 | |         elif it["kind"] == "letter" and prev and prev["kind"] == "letter":
+144 | |             prev["text"] += it["text"]; prev["ids"].append(it["id"]); prev["label"] += it["label"]
+    | |__________________________________________________________________________________________________^
+145 |           else:
+146 |               cur = dict(it); cur["ids"] = [it["id"]]
+    |
+help: Combine `if` branches
+    |
+140 |         prev = out[-1] if out else None
+    -         if it["kind"] == "digit" and prev and prev["kind"] == "digit":
+    -             prev["text"] += it["text"]; prev["ids"].append(it["id"]); prev["label"] += it["label"]
+    -         elif it["kind"] == "letter" and prev and prev["kind"] == "letter":
+141 +         if it["kind"] == "digit" and prev and prev["kind"] == "digit" or it["kind"] == "letter" and prev and prev["kind"] == "letter":
+142 |             prev["text"] += it["text"]; prev["ids"].append(it["id"]); prev["label"] += it["label"]
+    |
+
+Found 23 errors.
+[*] 18 fixable with `--fix`.

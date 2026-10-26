@@ -1,0 +1,22 @@
+PASS vocab renders (22 default signs)
+PASS model pill says not trained
+PASS recorded 12 samples for every sign  [{'1': 12, '2': 12, '5': 12, 'may_i_go_out': 12, 'please_repeat': 12, 'thank_you': 12, 'yes': 12, 'no': 12}]
+PASS recording auto-stopped
+PASS training report shows accuracy  [100% 5-fold cross-validated accuracy on your own recordings (classifier: svm, 96]
+PASS model pill ready
+PASS words mode never turns a sign into a digit/letter  [['phrase', 'phrase', 'phrase']]
+PASS fingerspell switch turns on hold detection
+PASS 3 digit signs fingerspelled as chips  [['1100%', '2100%', '5100%']]
+PASS digits merged into one number  [125.4:35:26 AM]
+PASS words switch turns hold detection off
+PASS sentence auto-finalised after a pause  [Thank you. May I go out?4:35:28 AM]
+PASS UI-level recognition accuracy >= 90% on fresh signings  [20/20]
+PASS idle camera triggers no recognition
+PASS getting-started card hides once trained and used
+PASS system check reports server, data folder and model  [Secure context (camera allowed) | Camera API available | WebAssembly (hand tracking) supported | Speech output available | Dicta]
+PASS two signs ticked for the queue
+PASS record queue recorded both signs one after the other  [['4', '6'] {'4': 3, '6': 3}]
+PASS no JS errors in the console
+
+19/19 checks passed
+exit 0

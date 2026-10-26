@@ -1,0 +1,83 @@
+[
+ {
+  "word": "Hello",
+  "f1_cv_before": 0.88,
+  "f1_cv_after": 1.0,
+  "f1_heldout": 0.5926,
+  "support_heldout": 12,
+  "oov": false,
+  "f1_heldout_old_svm": 0.3243
+ },
+ {
+  "word": "How are you",
+  "f1_cv_before": 1.0,
+  "f1_cv_after": 0.96,
+  "f1_heldout": 0.7407,
+  "support_heldout": 12,
+  "oov": false,
+  "f1_heldout_old_svm": 1.0
+ },
+ {
+  "word": "Pleased",
+  "f1_cv_before": 0.9167,
+  "f1_cv_after": 1.0,
+  "f1_heldout": 0.6897,
+  "support_heldout": 12,
+  "oov": false,
+  "f1_heldout_old_svm": 0.48
+ },
+ {
+  "word": "Thank you",
+  "f1_cv_before": 0.9091,
+  "f1_cv_after": 0.8889,
+  "f1_heldout": 0.5517,
+  "support_heldout": 12,
+  "oov": false,
+  "f1_heldout_old_svm": 0.6087
+ },
+ {
+  "word": "Alright",
+  "f1_cv_before": 0.8696,
+  "f1_cv_after": 0.9091,
+  "f1_heldout": null,
+  "support_heldout": null,
+  "oov": true,
+  "f1_heldout_old_svm": null
+ },
+ {
+  "word": "We",
+  "f1_cv_before": 0.8889,
+  "f1_cv_after": 0.9231,
+  "f1_heldout": 0.9167,
+  "support_heldout": 12,
+  "oov": false,
+  "f1_heldout_old_svm": 0.75
+ },
+ {
+  "word": "They",
+  "f1_cv_before": 0.8571,
+  "f1_cv_after": 1.0,
+  "f1_heldout": 0.6364,
+  "support_heldout": 12,
+  "oov": false,
+  "f1_heldout_old_svm": 0.4444
+ },
+ {
+  "word": "Afternoon",
+  "f1_cv_before": 0.9565,
+  "f1_cv_after": 1.0,
+  "f1_heldout": 0.2857,
+  "support_heldout": 12,
+  "oov": false,
+  "f1_heldout_old_svm": null
+ },
+ {
+  "word": "Wednesday",
+  "f1_cv_before": 0.88,
+  "f1_cv_after": 0.9167,
+  "f1_heldout": 0.5263,
+  "support_heldout": 12,
+  "oov": false,
+  "f1_heldout_old_svm": 0.5
+ }
+]

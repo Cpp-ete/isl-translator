@@ -1,0 +1,11 @@
+185	E501	line-too-long
+ 53	E702	multiple-statements-on-one-line-semicolon
+ 26	E741	ambiguous-variable-name
+ 20	B905	zip-without-explicit-strict
+ 11	B904	raise-without-from-inside-except
+  8	E731	lambda-assignment
+  1	B023	function-uses-loop-variable
+  1	B007	unused-loop-control-variable
+  1	F841	unused-variable
+Found 306 errors.
+30 unsafe fixes available with `--fix --unsafe-fixes`.

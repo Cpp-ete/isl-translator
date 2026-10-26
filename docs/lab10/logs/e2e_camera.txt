@@ -1,0 +1,24 @@
+PASS start #1: camera live and frames flow  [frames 44]
+PASS stop #1: tracks ended, video released, loop stopped
+PASS start #2: camera live and frames flow  [frames 42]
+PASS stop #2: tracks ended, video released, loop stopped
+PASS start #3: camera live and frames flow  [frames 42]
+PASS stop #3: tracks ended, video released, loop stopped
+PASS start #4: camera live and frames flow  [frames 42]
+PASS stop #4: tracks ended, video released, loop stopped
+PASS rapid stop/start leaves a single loop  [60 vs 60]
+PASS app: 4 x start/stop all work  [[('on', 'Camera: on', True), ('off', 'Camera: off', True)]]
+PASS app: models loaded once, not on every restart  [1]
+PASS app: no camera error shown
+PASS app: End sign button present and harmless with no sign
+PASS take 1: saved by itself while the hand stayed raised  [saved=1]
+PASS take 1: no phantom signs from a hand held still  [saved=1]
+PASS take 2: saved by itself while the hand stayed raised  [saved=2]
+PASS take 2: no phantom signs from a hand held still  [saved=2]
+PASS take 3: saved by itself while the hand stayed raised  [saved=3]
+PASS take 3: no phantom signs from a hand held still  [saved=3]
+PASS exactly 3 samples stored for the sign  [3]
+PASS no JS errors  [[]]
+
+21/21 checks passed
+exit 0

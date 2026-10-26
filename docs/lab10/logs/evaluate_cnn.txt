@@ -1,0 +1,10 @@
+fold 1/5: trained on 917 clips in 156s, tested 236
+fold 2/5: trained on 923 clips in 148s, tested 220
+fold 3/5: trained on 910 clips in 148s, tested 238
+fold 4/5: trained on 901 clips in 147s, tested 244
+fold 5/5: trained on 869 clips in 210s, tested 270
+Wrote C:\isl-translator\isl-translator\EVAL_REPORT.md and C:\isl-translator\isl-translator\reports\eval.json
+top-1 0.735  top-3 0.842  macro-F1 0.667  (session split, 1130 held-out clips)
+thresholds: {'reject_prob': 0.1, 'reject_novelty': 1.719, 'confident_prob': 0.61, 'confident_margin': 0.1, 'confident_novelty': 1.011, 'calibrated': True}
+Saved thresholds to C:\isl-translator\isl-translator\data\models\thresholds.json - the app uses them from the next prediction on.
+exit 0

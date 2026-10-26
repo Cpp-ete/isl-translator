@@ -1,0 +1,72 @@
+{
+ "Hello": {
+  "id": "hello",
+  "precision": 0.8462,
+  "recall": 0.9167,
+  "f1": 0.88,
+  "support": 12
+ },
+ "How are you": {
+  "id": "p_how_are_you",
+  "precision": 1.0,
+  "recall": 1.0,
+  "f1": 1.0,
+  "support": 12
+ },
+ "Pleased": {
+  "id": "pleased",
+  "precision": 0.9167,
+  "recall": 0.9167,
+  "f1": 0.9167,
+  "support": 12
+ },
+ "Thank you": {
+  "id": "thank_you",
+  "precision": 1.0,
+  "recall": 0.8333,
+  "f1": 0.9091,
+  "support": 12
+ },
+ "Alright": {
+  "id": "alright",
+  "precision": 0.9091,
+  "recall": 0.8333,
+  "f1": 0.8696,
+  "support": 12
+ },
+ "We": {
+  "id": "w_we",
+  "precision": 0.8,
+  "recall": 1.0,
+  "f1": 0.8889,
+  "support": 12
+ },
+ "They": {
+  "id": "w_they",
+  "precision": 1.0,
+  "recall": 0.75,
+  "f1": 0.8571,
+  "support": 12
+ },
+ "Afternoon": {
+  "id": "w_afternoon",
+  "precision": 1.0,
+  "recall": 0.9167,
+  "f1": 0.9565,
+  "support": 12
+ },
+ "Wednesday": {
+  "id": "w_wednesday",
+  "precision": 0.8462,
+  "recall": 0.9167,
+  "f1": 0.88,
+  "support": 12
+ },
+ "_model": {
+  "model": "svm",
+  "n_signs": 73,
+  "cv_accuracy": 0.8493946111372933,
+  "macro_f1": 0.8345910613299856,
+  "cv_folds": 3
+ }
+}

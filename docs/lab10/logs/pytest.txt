@@ -1,0 +1,51 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.6, pytest-9.1.1, pluggy-1.7.0
+rootdir: C:\isl-translator\isl-translator
+plugins: anyio-4.15.1, hypothesis-6.170.9, platformdirs-4.13.5, cov-7.1.0, html-4.2.0, metadata-3.1.1
+collected 136 items
+
+tests\test_audit.py ...                                                  [  2%]
+tests\test_dictionary.py ...                                             [  4%]
+tests\test_fetch_include.py ....                                         [  7%]
+tests\test_grammar.py .....................                              [ 22%]
+tests\test_hardening.py ...............                                  [ 33%]
+tests\test_import_videos.py ..............                               [ 44%]
+tests\test_lab10.py .........................................            [ 74%]
+tests\test_lab10_properties.py .......                                   [ 79%]
+tests\test_pipeline.py .....                                             [ 83%]
+tests\test_regression_gate.py ......                                     [ 87%]
+tests\test_research_ctc.py ..                                            [ 88%]
+tests\test_robustness.py .....                                           [ 92%]
+tests\test_scenarios.py ...                                              [ 94%]
+tests\test_seqnet.py ......                                              [ 99%]
+tests\test_server_output.py .                                            [100%]
+
+- generated xml file: C:\isl-translator\isl-translator\docs\lab10\junit_pytest.xml -
+=============================== tests coverage ================================
+_______________ coverage: platform win32, python 3.13.6-final-0 _______________
+
+Name                    Stmts   Miss Branch BrPart  Cover
+---------------------------------------------------------
+backend\__init__.py         0      0      0      0   100%
+backend\app.py            528     56     72     12    88%
+backend\augment.py         42      7     12      2    80%
+backend\backup.py          71     12     22      1    82%
+backend\config.py          35      2      0      0    94%
+backend\demo.py            30      2     12      2    90%
+backend\features.py       134     13     48      8    86%
+backend\llm.py             44      4     10      2    89%
+backend\model.py          224      6     66      9    95%
+backend\people.py         177     24     52     12    84%
+backend\reverse.py         95      3     56      4    95%
+backend\scenarios.py       24      2      4      1    89%
+backend\security.py        87      8     20      5    88%
+backend\seqnet.py          76      3     10      1    95%
+backend\store.py          373     44    130     20    85%
+backend\translator.py     340     13    180     10    94%
+---------------------------------------------------------
+TOTAL                    2280    199    694     89    89%
+Coverage HTML written to dir docs/lab10/coverage_html
+Coverage JSON written to file docs/lab10/coverage.json
+- Generated html report: file:///C:/isl-translator/isl-translator/docs/lab10/pytest_report.html -
+======================= 136 passed in 118.41s (0:01:58) =======================
+exit 0

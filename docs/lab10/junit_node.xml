@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<testsuites>
+	<testcase name="swings measures extreme-to-extreme amplitudes" time="0.007438" classname="test" file="C:\isl-translator\isl-translator\tests\calibrate.test.mjs"/>
+	<testcase name="calibration adapts to a signer with small head movements" time="0.004709" classname="test" file="C:\isl-translator\isl-translator\tests\calibrate.test.mjs"/>
+	<testcase name="calibrated eyebrow threshold separates raised from resting" time="0.001210" classname="test" file="C:\isl-translator\isl-translator\tests\calibrate.test.mjs"/>
+	<testcase name="warnings instead of nonsense when the gesture is not distinguishable" time="0.001721" classname="test" file="C:\isl-translator\isl-translator\tests\calibrate.test.mjs"/>
+	<testcase name="Calibrator walks through the steps by frame time and finishes" time="0.003126" classname="test" file="C:\isl-translator\isl-translator\tests\calibrate.test.mjs"/>
+	<testcase name="TC-35 DT: low probability or unlike any taught sign -> not understood" time="0.001880" classname="test" file="C:\isl-translator\isl-translator\tests\confidence.test.mjs"/>
+	<testcase name="TC-36 DT: every confident condition met -> confident" time="0.000211" classname="test" file="C:\isl-translator\isl-translator\tests\confidence.test.mjs"/>
+	<testcase name="TC-37 DT: one confident condition missing -> uncertain" time="0.000159" classname="test" file="C:\isl-translator\isl-translator\tests\confidence.test.mjs"/>
+	<testcase name="TC-38 BVA: values exactly at the cut-offs (regression: 0.6 - 0.5 &lt; 0.1 in floating point)" time="0.000153" classname="test" file="C:\isl-translator\isl-translator\tests\confidence.test.mjs"/>
+	<testcase name="two hands with swapped labels are fixed by the pose wrists" time="0.003046" classname="test" file="C:\isl-translator\isl-translator\tests\handassign.test.mjs"/>
+	<testcase name="single hand with the wrong label goes to the nearest wrist" time="0.000248" classname="test" file="C:\isl-translator\isl-translator\tests\handassign.test.mjs"/>
+	<testcase name="no pose: falls back to the label" time="0.000345" classname="test" file="C:\isl-translator\isl-translator\tests\handassign.test.mjs"/>
+	<testcase name="single hand midway between wrists: falls back to the label" time="0.003780" classname="test" file="C:\isl-translator\isl-translator\tests\handassign.test.mjs"/>
+	<testcase name="two hands, ambiguous distances: label used" time="0.000313" classname="test" file="C:\isl-translator\isl-translator\tests\handassign.test.mjs"/>
+	<testcase name="no hands" time="0.001458" classname="test" file="C:\isl-translator\isl-translator\tests\handassign.test.mjs"/>
+	<testcase name="reversals counts only swings above the threshold" time="0.003496" classname="test" file="C:\isl-translator\isl-translator\tests\nonmanual.test.mjs"/>
+	<testcase name="head shake -> negation, nod -> affirm, still head -> neither" time="0.002801" classname="test" file="C:\isl-translator\isl-translator\tests\nonmanual.test.mjs"/>
+	<testcase name="raised eyebrows relative to the resting baseline -> question" time="0.000489" classname="test" file="C:\isl-translator\isl-translator\tests\nonmanual.test.mjs"/>
+	<testcase name="segmenter end event carries non-manual flags" time="0.001320" classname="test" file="C:\isl-translator\isl-translator\tests\nonmanual.test.mjs"/>
+	<testcase name="holding a handshape emits exactly one letter" time="0.001303" classname="test" file="C:\isl-translator\isl-translator\tests\nonmanual.test.mjs"/>
+	<testcase name="A, B, A with brief hand drops -> three letters; shape change without a drop -> two" time="0.000998" classname="test" file="C:\isl-translator\isl-translator\tests\nonmanual.test.mjs"/>
+	<testcase name="a moving hand (a sign, not a letter) never emits" time="0.001850" classname="test" file="C:\isl-translator\isl-translator\tests\nonmanual.test.mjs"/>
+	<testcase name="a short pause is not a letter" time="0.000191" classname="test" file="C:\isl-translator\isl-translator\tests\nonmanual.test.mjs"/>
+	<testcase name="two-handed letter: one letter per hold; moving the second hand starts a new one" time="0.001360" classname="test" file="C:\isl-translator\isl-translator\tests\nonmanual.test.mjs"/>
+	<testcase name="confidence states match the server rule" time="0.002518" classname="test" file="C:\isl-translator\isl-translator\tests\pilot_ui.test.mjs"/>
+	<testcase name="camera check: good setup" time="0.001815" classname="test" file="C:\isl-translator\isl-translator\tests\pilot_ui.test.mjs"/>
+	<testcase name="camera check: dark, far, no hands, no body" time="0.001457" classname="test" file="C:\isl-translator\isl-translator\tests\pilot_ui.test.mjs"/>
+	<testcase name="brightness of an RGBA buffer" time="0.000775" classname="test" file="C:\isl-translator\isl-translator\tests\pilot_ui.test.mjs"/>
+	<testcase name="speech fails gracefully without speechSynthesis or voices" time="0.000658" classname="test" file="C:\isl-translator\isl-translator\tests\pilot_ui.test.mjs"/>
+	<testcase name="view: body-anchored scale keeps shoulders centred and everything on screen" time="0.004975" classname="test" file="C:\isl-translator\isl-translator\tests\player.test.mjs"/>
+	<testcase name="view: hands far from the body zoom out instead of leaving the canvas" time="0.000260" classname="test" file="C:\isl-translator\isl-translator\tests\player.test.mjs"/>
+	<testcase name="view without pose falls back to fitting the hand" time="0.001550" classname="test" file="C:\isl-translator\isl-translator\tests\player.test.mjs"/>
+	<testcase name="drawFrame draws a full skeleton: 21 joints + links per visible hand" time="0.001030" classname="test" file="C:\isl-translator\isl-translator\tests\player.test.mjs"/>
+	<testcase name="annotateFrame: raised vs resting vs no pose" time="0.003297" classname="test" file="C:\isl-translator\isl-translator\tests\segmenter.test.mjs"/>
+	<testcase name="two signs separated by lowered hands -> two end events" time="0.003555" classname="test" file="C:\isl-translator\isl-translator\tests\segmenter.test.mjs"/>
+	<testcase name="short accidental raise is discarded" time="0.000367" classname="test" file="C:\isl-translator\isl-translator\tests\segmenter.test.mjs"/>
+	<testcase name="brief tracking dropout inside a sign does not split it" time="0.000553" classname="test" file="C:\isl-translator\isl-translator\tests\segmenter.test.mjs"/>
+	<testcase name="pre-roll frames are included" time="0.000410" classname="test" file="C:\isl-translator\isl-translator\tests\segmenter.test.mjs"/>
+	<testcase name="very long moving sign is cut once and does not retrigger until hands drop" time="0.002528" classname="test" file="C:\isl-translator\isl-translator\tests\segmenter.test.mjs"/>
+	<testcase name="default raise line is not near the bottom of the frame" time="0.000154" classname="test" file="C:\isl-translator\isl-translator\tests\segmenter.test.mjs"/>
+	<testcase name="a raised hand that stops moving ends the sign by itself" time="0.000569" classname="test" file="C:\isl-translator\isl-translator\tests\segmenter.test.mjs"/>
+	<testcase name="a moving hand is not cut off by the stillness rule" time="0.000343" classname="test" file="C:\isl-translator\isl-translator\tests\segmenter.test.mjs"/>
+	<testcase name="forceEnd finishes the sign in progress and is a no-op when idle" time="0.000441" classname="test" file="C:\isl-translator\isl-translator\tests\segmenter.test.mjs"/>
+	<testcase name="after the sign ends by stillness the next sign still works" time="0.000573" classname="test" file="C:\isl-translator\isl-translator\tests\segmenter.test.mjs"/>
+	<testcase name="a hand left still in the air after a sign does not trigger an endless series of signs" time="0.000516" classname="test" file="C:\isl-translator\isl-translator\tests\segmenter.test.mjs"/>
+	<testcase name="finger movement alone (wrist still) keeps a sign alive" time="0.001160" classname="test" file="C:\isl-translator\isl-translator\tests\segmenter.test.mjs"/>
+	<testcase name="forceEnd blocks re-triggering until the hands are lowered" time="0.000481" classname="test" file="C:\isl-translator\isl-translator\tests\segmenter.test.mjs"/>
+	<!-- tests 47 -->
+	<!-- suites 0 -->
+	<!-- pass 47 -->
+	<!-- fail 0 -->
+	<!-- cancelled 0 -->
+	<!-- skipped 0 -->
+	<!-- todo 0 -->
+	<!-- duration_ms 446.7587 -->
+</testsuites>
