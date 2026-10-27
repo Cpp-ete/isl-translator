@@ -1,0 +1,27 @@
+[
+ {
+  "signed": [
+   "w_monday",
+   "w_we",
+   "quiet"
+  ],
+  "recognised": [
+   [
+    "w_monday",
+    "confident",
+    94
+   ],
+   [
+    "w_we",
+    "confident",
+    95
+   ],
+   [
+    "quiet",
+    "confident",
+    92
+   ]
+  ],
+  "sentence": "Monday, we are quiet."
+ }
+]

@@ -1,0 +1,15 @@
+== 1 clients
+1 clients x 40 requests, 15 different recorded signs (mean 50 frames)
+ok 40  errors 0  wall 2.6s  throughput 15.3 req/s
+latency ms: p50 65  p95 89  max 222  mean 65
+exit 0
+== 3 clients
+3 clients x 40 requests, 15 different recorded signs (mean 50 frames)
+ok 120  errors 0  wall 6.3s  throughput 19.1 req/s
+latency ms: p50 153  p95 198  max 332  mean 155
+exit 0
+== 5 clients
+5 clients x 40 requests, 15 different recorded signs (mean 50 frames)
+ok 200  errors 0  wall 9.6s  throughput 20.9 req/s
+latency ms: p50 237  p95 319  max 430  mean 236
+exit 0

@@ -1,0 +1,24 @@
+PASS starter packs add 54 words + 26 letters via the UI
+PASS sign search filters the list
+PASS words and held letters recorded  [{'w_i': 12, 'w_you': 12, 'w_name': 12, 'w_water': 12, 'w_understand': 12, 'w_drink': 12, 'w_happy': 12, 'w_what': 12, 'letter_a': 12, 'letter_b': 12, 'letter_c': 12, 'letter_d': 12}]
+PASS report shows macro F1 and a per-sign F1 table
+PASS report shows unseen-signer accuracy
+PASS trained on 12 signs  [100% 5-fold cross-validated accuracy on ]
+PASS YOU NAME WHAT -> 'What is your name?'
+PASS I WATER DRINK (SOV) -> 'I drink water.'  [I drink water.]
+PASS head shake while signing -> negation  [I do not understand.]
+PASS raised eyebrows -> yes/no question  [Are you happy?]
+PASS English is reordered to ISL gloss (I WATER DRINK)
+PASS every planned sign was replayed from recordings
+PASS question word moves to the end (YOU NAME WHAT)
+PASS tapping a chip corrects it and stores the signing as a new recording
+PASS conversation history survives a page reload  [4]
+PASS calibration wizard finishes and applies thresholds
+PASS sign still segmented normally after calibration
+PASS three held letters -> three letter tokens  [['letter_a', 'letter_b', 'letter_d']]
+PASS letters merge into one fingerspelled word  [Abd.]
+PASS moving sign yields no letter in spelling mode
+PASS no JS errors in the console
+
+21/21 checks passed
+exit 0

@@ -1,0 +1,24 @@
+---------------------------------------------------------
+backend\__init__.py         0      0      0      0   100%
+backend\app.py            534     56     74     11    88%
+backend\augment.py         42      7     12      2    80%
+backend\backup.py          71     12     22      1    82%
+backend\config.py          38      2      0      0    95%
+backend\demo.py            30      2     12      2    90%
+backend\features.py       159      5     54      7    94%
+backend\llm.py             44      4     10      2    89%
+backend\model.py          262      6     76     10    95%
+backend\people.py         177     24     52     12    84%
+backend\reverse.py         95      3     56      4    95%
+backend\scenarios.py       24      2      4      1    89%
+backend\security.py        87      8     20      5    88%
+backend\segment.py         98      1     36      3    97%
+backend\seqnet.py          76      3     10      1    95%
+backend\store.py          373     44    130     20    85%
+backend\translator.py     340     12    180      9    95%
+---------------------------------------------------------
+TOTAL                    2450    191    748     90    90%
+Coverage HTML written to dir docs/project_report/coverage_html
+Coverage JSON written to file docs/project_report/coverage.json
+- Generated html report: file:///C:/isl-translator/isl-translator/docs/project_report/pytest_report.html -
+======================= 148 passed in 141.93s (0:02:21) =======================

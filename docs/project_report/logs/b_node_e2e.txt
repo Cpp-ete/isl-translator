@@ -1,0 +1,29 @@
+> node --test tests/*.mjs
+ℹ tests 47
+ℹ pass 47
+ℹ fail 0
+ℹ skipped 0
+
+> python tests/e2e_browser.py
+PASS two signs ticked for the queue
+PASS record queue recorded both signs one after the other  [['4', '6'] {'4': 3, '6': 3}]
+PASS no JS errors in the console
+20/20 checks passed
+
+> python tests/e2e_grammar.py
+PASS letters merge into one fingerspelled word  [Abd.]
+PASS moving sign yields no letter in spelling mode
+PASS no JS errors in the console
+21/21 checks passed
+
+> python tests/e2e_camera.py
+PASS take 3: no phantom signs from a hand held still  [saved=3]
+PASS exactly 3 samples stored for the sign  [3]
+PASS no JS errors  [[]]
+21/21 checks passed
+
+> python tests/e2e_pilot.py
+PASS access code asked for before any data loads
+PASS wrong code refused
+PASS right code unlocks the app
+34/34 checks passed

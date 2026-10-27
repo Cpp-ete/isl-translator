@@ -1,0 +1,37 @@
+PASS no speech voices: speech controls disabled and explained, text still shown  [No speech voices are installed on this device; translations are shown as text only.]
+PASS disclaimer footer visible, fixed and not dismissible
+PASS confident chip normal, uncertain chip greyed with ?
+PASS uncertain sign listed as unsure, not in the sentence
+PASS uncertain sign excluded from spoken output  [['Sign A.']]
+PASS history marks the unsure sign with ?  [Sign A. [unsure: Sign B?]7:03:25 PM]
+PASS rejected sign is not added and says not understood
+PASS opt-in failure log stored the rejection (landmarks only)
+PASS 'Please repeat' shows and speaks a reply
+PASS vocabulary view lists exactly the trained signs, grouped  [6 ['Greetings & phrases (2)', 'Pronouns (2)', 'Days & time (2)']]
+PASS 3 scenarios loadable  [['Bank counter', 'College office', 'Hospital front desk']]
+PASS phrases this vocabulary cannot sign are disabled and explained
+PASS large text + high contrast toggles
+PASS first Tab reaches the skip link
+PASS skip link moves focus to the main content
+PASS arrow keys move between tabs
+PASS focused control has a visible focus outline  [solid]
+PASS camera check shown in the set-up step
+PASS 3-screen introduction  [['1 of 3 · Camera: what happens to the video', '2 of 3 · Set up: light, distance, framing', '3 of 3 · How to sign so it is understood']]
+PASS no signer without the consent box
+PASS session: reject + 2 accepted takes, moved to the next sign  [{'id': 'bdbefd0baf19', 'signer': 'S-a76df0', 'signs': ['sign_a', 'sign_b', 'sign_c', 'sign_d', 'sign_e', 'sign_f'], 'takes': 2, 'accepted': {'sign_a': 2}, 'rejected': {'sign_a': 1}, 'index': 1, 'creat]
+PASS a list refresh keeps the session the operator picked
+PASS interrupted session resumes at sign 2  [S-a76df0 · sign 2 of 6 · 0/2 takes accepted · 1 signs finished]
+PASS withdraw deletes the signer's recordings and session  [Deleted 2 recordings, 1 sessions, 0 log entries. Retraining without them now.]
+PASS phone 360x640: no horizontal overflow, no serious/critical axe issues
+PASS tablet 768x1024: no horizontal overflow, no serious/critical axe issues
+PASS desktop 1400x900: no horizontal overflow, no serious/critical axe issues
+PASS service worker registered and controls the page
+PASS Chromium reports no installability errors (manifest, icons, service worker)  [{'installabilityErrors': []}]
+PASS app shell loads from the cache while offline
+PASS no JS errors in the console
+PASS access code asked for before any data loads
+PASS wrong code refused
+PASS right code unlocks the app
+
+34/34 checks passed
+exit 0

@@ -1,0 +1,1 @@
+signed ['w_monday', 'w_we', 'quiet'] -> [['w_monday', 'confident', 94], ['w_we', 'confident', 95], ['quiet', 'confident', 92]] -> Monday, we are quiet.
