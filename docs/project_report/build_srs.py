@@ -199,6 +199,46 @@ _run(dt, "Date: ", bold=True, size=12)
 _run(dt, L10["cover"]["date"], size=12)
 dt.paragraph_format.space_after = Pt(4)
 
+# ---- configured values read from the delivered code (section 3) ---------------------------------------------------
+import re as _re
+import sys  # noqa: E402
+
+sys.path.insert(0, str(ROOT))
+from backend import config as _config, people as _people  # noqa: E402
+TH = json.loads((ROOT / "data" / "models" / "thresholds.json").read_text(encoding="utf-8"))
+raw_ft = json.loads((AUD / "final_train.json").read_text(encoding="utf-8"))
+_SEG = (ROOT / "frontend" / "js" / "segmenter.js").read_text(encoding="utf-8")
+_FS = (ROOT / "frontend" / "js" / "fingerspell.js").read_text(encoding="utf-8")
+
+
+def _cfg(name):
+    return getattr(_config, name)
+
+
+def _ppl(name):
+    return getattr(_people, name)
+
+
+def _js(name, src=_SEG):
+    return _re.search(rf"\b{name}:\s*([\d.]+)", src).group(1)
+
+
+def _fs(name):
+    return _js(name, _FS)
+
+
+_AREA = {"login": "Access", "logout": "Access", "health": "Status", "diagnostics": "Status", "model": "Training",
+         "train": "Training", "vocab": "Vocabulary", "packs": "Vocabulary", "samples": "Samples", "provenance": "Samples",
+         "consent": "Signers and sessions", "signers": "Signers and sessions", "sessions": "Signers and sessions",
+         "failures": "Failure log", "predict": "Recognition and translation", "translate": "Recognition and translation",
+         "text-to-sign": "Recognition and translation", "demo": "Recognition and translation",
+         "scenarios": "Recognition and translation", "history": "History", "export": "Data exchange",
+         "import": "Data exchange", "import-folder": "Data exchange"}
+_groups: dict[str, list[str]] = {}
+for _m, _p in _re.findall(r'^\s*@app\.(get|post|delete)\("([^"]+)"', APP, _re.M):
+    _groups.setdefault(_AREA[_p.split("/")[2]], []).append(f"{_m.upper()} {_p}")
+EP_GROUPS = [[a, ", ".join(v)] for a, v in _groups.items()]
+
 # ---- 0. abstract ---------------------------------------------------------------------------------------------------
 heading("Abstract")
 text(f"This report specifies, designs, estimates and tests the ISL Translator (version {VERSION}), a web application "
@@ -245,7 +285,8 @@ for r in ["IEEE Std 830-1998, Recommended Practice for Software Requirements Spe
 heading("1.5 Overview")
 text("Section 2 describes the product and its environment, section 3 the specific requirements, section 4 the design "
      "with all UML diagrams and flowcharts, section 5 the effort estimation, section 6 the testing techniques, test "
-     "cases and results, and section 7 the conclusion and limitations.")
+     "cases and results, and section 7 the conclusion and limitations. Appendix A traces every requirement to its "
+     "design, code and tests; Appendix B lists the commands to run the system.")
 
 # ---- 2. overall description ----------------------------------------------------------------------------------------
 heading("2. Overall Description", 13)
@@ -283,49 +324,208 @@ for b in ["Privacy: video must stay in the browser; only landmarks, never images
 heading("2.6 Assumptions and dependencies")
 for b in ["The signer faces the camera with head, shoulders and hands visible and signs one taught sign at a time.",
           "MediaPipe models and the INCLUDE dataset remain available under their licences.",
-          "Recognition quality depends on the training data; new signers may be recognised less reliably."]:
+          "Recognition quality depends on the training data; new signers may be recognised less reliably.",
+          "The browser supports WebAssembly, getUserMedia (camera) and, for speech, the Web Speech API."]:
     bullet(b)
+heading("2.7 Apportioning of requirements")
+text("Requirements deliberately left to later versions (not part of this release):", keep=True)
+table(["Deferred requirement", "Reason"], [
+    ["Continuous (sentence-level) sign recognition without pauses", "Needs sentence-level training data; a CTC research "
+     "prototype exists (research/continuous) but is not in the product"],
+    ["Open vocabulary / large dictionary", "Each sign needs recorded examples; the model knows only taught signs"],
+    ["Full ISL facial grammar", "Only head shake (negation), nod and raised eyebrows (question) are used"],
+    ["Measured accuracy on real users and webcams", "No consented recordings of the users exist yet"],
+    ["Medical, legal, exam or emergency use", "Out of scope: an assistive aid, not an interpreter"],
+], [3.0, 3.5], size=10)
 
 # ---- 3. specific requirements ---------------------------------------------------------------------------------------
 heading("3. Specific Requirements", 13)
-heading("3.1 Functional requirements")
-table(["ID", "Requirement", "Priority"], [
-    ["FR-1", "The system shall capture the camera in the browser and extract hand and body landmarks for every frame.", "High"],
-    ["FR-2", "The system shall cut continuous signing into signs by raising and lowering the hands, holding still or pressing Space.", "High"],
-    ["FR-3", "In Words & sentences mode the system shall recognise word and phrase signs and never answer with a letter or digit.", "High"],
-    ["FR-4", "In Fingerspell mode the system shall recognise letters and digits held still and join them into names and numbers.", "High"],
-    ["FR-5", "The system shall mark each result confident, uncertain or not understood using calibrated thresholds.", "High"],
-    ["FR-6", "The system shall build an English sentence from the recognised signs with grammar rules and optionally speak it.", "High"],
-    ["FR-7", "The system shall replay an English sentence as signs, fingerspelling words without a recorded sign.", "Medium"],
-    ["FR-8", "The system shall let a trainer add signs, record or import examples and train a new model.", "High"],
-    ["FR-9", "The system shall run consented recording sessions with pseudonymous signer IDs and delete a signer's data on request.", "Medium"],
-    ["FR-10", "The system shall show a vocabulary list, demo words and a recognition debug view.", "Medium"],
-    ["FR-11", "The system shall keep a conversation history and back up and restore its data.", "Low"],
-], [0.6, 5.0, 0.9], size=10)
-heading("3.2 Non-functional requirements")
+text("Requirements are numbered for traceability (Appendix A). 'Shall' marks a requirement; every value below is the "
+     "one configured in the delivered code (backend/config.py, frontend/js/segmenter.js, fingerspell.js).")
+
+heading("3.1 External interface requirements")
+heading("3.1.1 User interfaces", 12, 4)
+table(["Screen (tab)", "Contents and behaviour"], [
+    ["Translate", "Camera view with skeleton overlay; Words & sentences / Fingerspell switch; recognised signs as chips "
+     "(confident, uncertain '?', not understood); sentence, Speak, Undo last, Finish sentence, Clear; demo words; history"],
+    ["Text to Sign", "Typed or dictated English sentence; ISL gloss with non-manual hints; skeleton replay of recordings; speed"],
+    ["Vocabulary", "Exactly the signs the current model knows, grouped by category, with per-sign accuracy; search"],
+    ["Teach & Train", "Add signs and starter packs, record or import examples, train the model, per-sign F1 report"],
+    ["Record signers", "Consent form, pseudonymous signer ID, guided recording sessions, withdrawal"],
+    ["Settings / Help", "Thresholds, large text, high contrast, speech, failure log opt-in, debug view, camera calibration"],
+], [1.4, 5.1], size=10)
+heading("3.1.2 Hardware interfaces", 12, 4)
+text("Any webcam or phone camera reachable by the browser (getUserMedia); a microphone only for dictation; no GPU. "
+     "The server runs on the same laptop or on a machine reachable over the local network (HTTPS needed for phones).")
+heading("3.1.3 Software interfaces", 12, 4)
+table(["Software", "Used for"], [
+    ["MediaPipe Tasks (browser WASM)", "Hand, pose and face landmarks per frame (models in frontend/models, Apache-2.0)"],
+    ["MediaPipe (Python)", "Landmarks when importing videos/photos (scripts, /api/import-folder)"],
+    ["FastAPI, Uvicorn", "REST server and static files"],
+    ["NumPy, scikit-learn, PyTorch (CPU)", "Features, SVM / logistic regression / MLP, temporal 1D-CNN"],
+    ["Web Speech API", "Speech output and dictation in the browser (optional)"],
+], [2.4, 4.1], size=10)
+heading("3.1.4 Communications interfaces", 12, 4)
+text(f"JSON over HTTP on localhost or HTTPS on a network, {len(EP)} REST endpoints. Request bodies are limited to "
+     f"{_cfg('MAX_JSON_KB')} KB ({_cfg('MAX_UPLOAD_MB')} MB for a dataset zip); with an access code set, every request "
+     "needs the session cookie (HttpOnly, SameSite=Strict). Endpoints by area (counted from backend/app.py):", keep=True)
+table(["Area", "Endpoints"], EP_GROUPS, [1.5, 5.0], size=9)
+
+heading("3.2 Functional requirements (by system feature)")
+text("Each feature lists its purpose, priority, the stimulus/response sequence and the numbered requirements.")
+FEATURES = [
+    ("3.2.1 Camera capture and landmark extraction", "High",
+     "Signer opens Translate -> camera starts -> landmarks drawn on the video every frame.",
+     ["FR-1.1 The system shall capture the camera in the browser and extract 21 landmarks per hand and 7 upper-body points per frame.",
+      "FR-1.2 The system shall never send or store video or images; only landmark numbers leave the browser.",
+      "FR-1.3 The system shall explain a missing or blocked camera and offer a camera check (Check camera setup) and a retry."]),
+    ("3.2.2 Sign segmentation", "High",
+     "Signer raises the hands, signs, lowers the hands -> one sign is cut and sent for recognition.",
+     [f"FR-2.1 A sign shall start after {_js('startFrames')} consecutive frames with a hand above the raise line and end "
+      f"when the hands are lowered for {_js('endGapMs')} ms, held still for {_js('stillMs')} ms, or Space is pressed.",
+      f"FR-2.2 Segments shorter than {_js('minMs')} ms or with fewer than {_js('minHandFrames')} hand frames shall be "
+      "discarded as accidental movements.",
+      f"FR-2.3 A sign shall be capped at {_js('maxMs')} ms; a hand left still after a sign shall not create new signs."]),
+    ("3.2.3 Word and phrase recognition", "High",
+     "A segment arrives -> the server returns the top guesses with probabilities and a novelty score.",
+     [f"FR-3.1 The server shall resample every sign to {_cfg('RESAMPLE_STEPS')} time steps and compute body-relative "
+      "features (hand shape, wrist position, velocity, hand-to-hand vector).",
+      "FR-3.2 In Words & sentences mode the answer shall be a word or phrase, never a letter or digit.",
+      f"FR-3.3 Requests with more than {_cfg('MAX_FRAMES')} frames or fewer than {_cfg('MIN_PRESENT_FRAMES')} frames with "
+      "a visible hand shall be refused with a clear error, never a server error.",
+      "FR-3.4 Left-handed signing shall be recognised as the mirror image of right-handed signing."]),
+    ("3.2.4 Fingerspelling", "High",
+     "Signer switches to Fingerspell and holds letters still -> letters join into a word or number.",
+     [f"FR-4.1 A handshape held still for {_fs('holdMs')} ms shall be read as one letter or digit; the handshape must change or the hand be "
+      "lowered before the next one is read.",
+      "FR-4.2 In Fingerspell mode the answer shall be a letter or digit only; consecutive letters form one word, digits one number."]),
+    ("3.2.5 Confidence decision", "High",
+     "Each result is classified before it is shown.",
+     ["FR-5.1 Each result shall be confident (shown, spoken), uncertain (shown with '?', not spoken) or not understood "
+      "('please repeat'), from probability, margin to the second guess and novelty.",
+      f"FR-5.2 The cut-offs shall be calibrated on held-out data (installed: confident p >= {TH['confident_prob']}, margin "
+      f">= {TH['confident_margin']}, novelty <= {TH['confident_novelty']}; rejected p < {TH['reject_prob']} or novelty > "
+      f"{TH['reject_novelty']}) and adjustable in Settings."]),
+    ("3.2.6 Sentence building and speech", "High",
+     "Pause or 'Finish sentence' -> the ISL gloss is turned into an English sentence and optionally spoken.",
+     ["FR-6.1 Grammar rules shall reorder ISL gloss (time first, verb last, question word last) into English, add "
+      "articles and copula, and mark questions (raised eyebrows) and negation (head shake).",
+      "FR-6.2 Uncertain signs shall be excluded from the spoken sentence; the sentence shall be saved to the history."]),
+    ("3.2.7 Text to Sign", "Medium",
+     "Listener types or dictates a sentence -> the signs are replayed in ISL order on a skeleton.",
+     ["FR-7.1 English shall be converted to ISL order and each word replayed from a recording; words without a "
+      "recorded sign shall be fingerspelled, or shown as unknown if no alphabet is recorded."]),
+    ("3.2.8 Vocabulary and demo words", "Medium",
+     "User opens Vocabulary or Demo words.",
+     ["FR-8.1 The Vocabulary tab shall list exactly the signs of the current model.",
+      "FR-8.2 Demo words shall be the signs with the best F1 on held-out recording sessions; a debug view shall show "
+      "what the model received (frames, hands, novelty, margin)."]),
+    ("3.2.9 Teach and train", "High",
+     "Trainer adds signs, records or imports examples, presses Train model.",
+     [f"FR-9.1 Signs with fewer than {_cfg('MIN_SAMPLES_PER_SIGN')} examples shall be excluded from training with a "
+      "message; at least 2 signs are needed.",
+      f"FR-9.2 Training shall augment each example ({_cfg('DEFAULT_AUGMENT')} copies), select SVM, logistic regression, "
+      "MLP or 1D-CNN by cross-validation grouped by recording, and report accuracy, macro-F1 and per-sign F1.",
+      "FR-9.3 Word clips shall be trained both whole and as cut by the live segmenter; letters/digits without the body pose.",
+      "FR-9.4 Videos and photos (e.g. the INCLUDE dataset) shall be importable from a folder with source and licence recorded."]),
+    ("3.2.10 Recording sessions, consent and withdrawal", "Medium",
+     "Operator registers a signer, the signer consents and records guided takes.",
+     [f"FR-10.1 Recording shall require consent (form version {_ppl('CONSENT_VERSION')}); signers get a pseudonymous ID "
+      "(S- and 6 hex digits); only age band and signing hand are stored.",
+      "FR-10.2 Withdrawing a signer shall delete their samples, sessions and failure-log entries and retrain without them."]),
+    ("3.2.11 History, backup and data exchange", "Low",
+     "Sentences are finished; the operator exports, imports or restores data.",
+     ["FR-11.1 The conversation history shall survive a page reload and keep the newest 2000 entries.",
+      f"FR-11.2 A daily backup zip shall be made and the newest {_cfg('BACKUP_KEEP')} kept; backup, restore, export and import shall be available."]),
+    ("3.2.12 Access control", "Medium",
+     "A network deployment sets an access code; a user opens the app.",
+     [f"FR-12.1 With a code configured, no data shall load before the code is entered; after {_cfg('AUTH_MAX_FAILURES')} "
+      f"wrong codes a client shall be locked out for {_cfg('AUTH_LOCK_SECONDS')} s; per-user tokens shall be supported."]),
+]
+for title, prio, stim, reqs in FEATURES:
+    heading(title, 12, 4)
+    text([("Priority: ", True), (prio, False), ("   Stimulus/response: ", True), (stim, False)], after=2)
+    for r in reqs:
+        bullet([(r.split(" ", 1)[0] + " ", True), (r.split(" ", 1)[1], False)])
+
+heading("3.2.13 Use case descriptions", 12, 4)
+text("The main use cases of the use case diagram (Fig 2), as implemented:", keep=True)
+table(["Use case", "Actor", "Precondition", "Main flow", "Alternate / error flow", "Postcondition"], [
+    ["UC-1 Translate signs", "Signer", "Model trained; camera allowed",
+     "Raise hands, sign, lower; repeat; pause or Finish", "Not understood -> 'please repeat'; uncertain -> '?'",
+     "English sentence shown, spoken, saved"],
+    ["UC-2 Fingerspell", "Signer", "Letters/digits trained", "Switch to Fingerspell; hold each letter still",
+     "Moving hand -> no letter", "Word or number added to sentence"],
+    ["UC-3 Text to Sign", "Listener", "Signs recorded", "Type or dictate; Show signs", "Unknown word -> fingerspelled",
+     "Signs replayed in ISL order"],
+    ["UC-4 Train model", "Trainer", ">= 2 signs with >= 3 examples", "Add signs; record/import; Train model",
+     "Too few examples -> clear error", "New model and F1 report"],
+    ["UC-5 Record a signer", "Operator, signer", "Consent given", "Register; record guided takes; accept/reject",
+     "Withdraw -> all data deleted", "Samples tagged with pseudonymous ID"],
+], [1.05, 0.7, 1.05, 1.35, 1.25, 1.1], size=8.5)
+
+heading("3.3 Performance requirements")
 load = S10["load"]
-table(["ID", "Category", "Requirement", "Measured"], [
-    ["NFR-1", "Performance", "Prediction fast enough for conversation: p95 < 300 ms with 5 clients",
-     f"p95 {load[-1][3]} with {load[-1][0]} clients, 0 errors"],
-    ["NFR-2", "Accuracy", "Word signs on held-out recording sessions, as the app is used: report honestly",
+table(["ID", "Requirement", "Measured (final build)"], [
+    ["PR-1", "p95 latency of /api/predict < 300 ms with 5 concurrent clients, no errors",
+     f"p95 {load[-1][3]}, {load[-1][4]} errors (p50 {load[-1][2]})"],
+    ["PR-2", "Median /api/predict < 300 ms; a 12-sign sentence translated < 5 ms (single client)",
+     "test_lab10.py::test_tc33_predict_latency, test_tc34_translate_latency pass"],
+    ["PR-3", "Training on a laptop CPU within an hour, about 1 GB free memory",
+     f"{raw_ft['n_samples']} recordings ({raw_ft['n_training_clips']} clips): {raw_ft['seconds'] / 60:.0f} min on the development laptop (CPU)"],
+    ["PR-4", "One server serves several browsers (classroom, desk)", "1, 3 and 5 concurrent clients load-tested"],
+], [0.6, 3.3, 2.6], size=9.5)
+
+heading("3.4 Logical database requirements")
+text("All data is kept in the data folder (ISL_DATA_DIR) as files; no database server is needed. Landmarks only, "
+     "never images or video.", keep=True)
+table(["Data", "File(s)", "Contents", "Retention / access"], [
+    ["Vocabulary", "vocab.json", "Sign id, label, kind (word, phrase, letter, digit), English text, part of speech",
+     "Edited in Teach & Train"],
+    ["Samples", "samples/<sign>/<id>.json, samples/_meta.json", "Landmark frames of one example; signer ID, source and licence",
+     "Until deleted or the signer withdraws"],
+    ["Model", "models/model.joblib, models/thresholds.json", "Trained pipeline, feature set, novelty reference; calibrated cut-offs",
+     "Replaced by each training (previous kept by the operator)"],
+    ["History", "history.json", "Finished sentences with gloss and time", "Newest 2000 entries"],
+    ["Signers", "signers.json, sessions/", "Pseudonymous IDs, consent version, age band, hand; session takes",
+     "Deleted on withdrawal"],
+    ["Failure log", "failures/", "Opt-in: landmarks of rejected signs (no images)", "Cleared on request"],
+    ["Backups", "backups/isl-backup-*.zip", "Zip of the data folder", f"Newest {_cfg('BACKUP_KEEP')} kept"],
+], [1.0, 1.75, 2.45, 1.3], size=9)
+
+heading("3.5 Design constraints")
+for b in ["Standards: IEEE 830 (this document); WCAG 2.1 checked with axe-core (no serious or critical issues).",
+          "Privacy by design: video never leaves the browser; pseudonymous signer IDs; consent before recording.",
+          "Hardware: laptop CPU only, no GPU; the browser does landmark extraction (MediaPipe WASM).",
+          "Licences: INCLUDE data CC BY 4.0 with attribution (NOTICE.md, DATA_CARD.md); MediaPipe Apache-2.0.",
+          "Honesty: an assistive aid, not an interpreter; the disclaimer is always visible."]:
+    bullet(b)
+
+heading("3.6 Software system attributes")
+table(["ID", "Attribute", "Requirement", "Measured / verified"], [
+    ["NFR-1", "Accuracy", "Word signs on held-out recording sessions, as the app is used: report honestly",
      f"{100 * sess['top1']:.1f}% top-1, {100 * sess['top3']:.1f}% top-3"],
-    ["NFR-3", "Safety", "Real signs wrongly rejected < 5%; confident answers mostly right",
-     f"{100 * EV['threshold_report']['false_reject_rate']:.1f}% rejected; confident right "
+    ["NFR-2", "Reliability / safety", "Real signs wrongly rejected < 5%; confident answers mostly right",
+     f"{100 * EV['threshold_report']['false_reject_rate']:.1f}% rejected (target < 5% narrowly missed); confident right "
      f"{100 * EV['threshold_report']['in_vocab_states']['confident_correct'] / EV['threshold_report']['in_vocab_states']['confident']:.1f}%"],
-    ["NFR-4", "Privacy", "No video leaves the browser; landmarks only; consent and withdrawal", "Verified by tests (Lab 10)"],
-    ["NFR-5", "Security", "Access code, size limits, no path traversal; no High/Medium Bandit findings",
-     f"High {raw['bandit'].get('High')}, Medium {raw['bandit'].get('Medium')}"],
-    ["NFR-6", "Usability / accessibility", "Works on phone, tablet, desktop; no serious axe-core issues", "e2e_pilot passes"],
-    ["NFR-7", "Maintainability", "Automated tests with >= 80% statement coverage of the backend",
-     f"{raw['coverage'][0]}% statements, {raw['coverage'][1]}% branches"],
-], [0.6, 1.2, 2.8, 1.9], size=9.5)
-heading("3.3 External interface requirements")
-table(["Interface", "Description"], [
-    ["User interface", "Single-page web app with tabs: Translate, Text to Sign, Vocabulary, Teach & Train, Record signers; large text and high-contrast modes"],
-    ["Hardware", "Any webcam or phone camera; microphone optional (dictation)"],
-    ["Software", "MediaPipe Tasks (WASM) in the browser; PyTorch, scikit-learn, FastAPI on the server; Web Speech API"],
-    ["Communication", f"JSON over HTTP(S) REST API with {len(EP)} endpoints, e.g. /api/predict, /api/translate, /api/text-to-sign, /api/train"],
-], [1.4, 5.1])
+    ["NFR-3", "Robustness", "No input causes a server error (500)", "Fuzz test: test_hardening.py::test_fuzz_predict_and_samples_never_500"],
+    ["NFR-4", "Availability", "Works offline after the first load (installable web app); data backed up daily",
+     "Service worker and manifest; test_hardening.py::test_backup_wipe_restore"],
+    ["NFR-5", "Security", "Access code, lock-out, size limits, no path traversal; no High/Medium Bandit findings",
+     f"Bandit High {raw['bandit'].get('High')}, Medium {raw['bandit'].get('Medium')}; pip-audit: no known vulnerabilities"],
+    ["NFR-6", "Privacy", "Landmarks only; consent; withdrawal deletes everything", "test_hardening.py consent, withdrawal and failure-log tests"],
+    ["NFR-7", "Usability / accessibility", "Phone, tablet, desktop; large text, high contrast, keyboard skip link",
+     "e2e_pilot: layouts and axe-core checks pass"],
+    ["NFR-8", "Maintainability", "Automated tests; >= 80% statement coverage of the backend; lint clean",
+     f"{raw['coverage'][0]}% statements, {raw['coverage'][1]}% branches; Ruff clean"],
+    ["NFR-9", "Portability", "Windows, macOS, Linux; Chrome or Edge on desktop and Android", "Developed and tested on Windows; others not tested"],
+], [0.6, 1.2, 2.6, 2.1], size=9)
+
+heading("3.7 Other requirements")
+for b in ["Legal: dataset attribution kept with every imported sample (source and licence); consent records kept per signer.",
+          "Safety: the app shall state that it is not a replacement for a qualified interpreter (fixed footer).",
+          "Localisation: English output (Indian English voice where installed); interface in English."]:
+    bullet(b)
 
 # ---- 4. design: UML ------------------------------------------------------------------------------------------------
 page_break()
@@ -485,7 +685,41 @@ for b in ["Accuracy with a real webcam and real signers has not been measured (n
           "Training data come from public datasets with unknown signers and few clips per sign; recording consented "
           "signers is the most effective next step."]:
     bullet(b)
-heading("Appendix: running the system")
+page_break()
+heading("Appendix A: Requirements traceability matrix", 13)
+text("Every functional requirement, the design element (section 4) and code that implement it, and the automated "
+     "tests that verify it (all passing on the final build).", keep=True)
+table(["Req.", "Design element / implementation", "Verified by (file::test or suite)"], [
+    ["FR-1", "WebcamCapture, PoseExtractor: frontend/js/tracker.js, camcheck.js",
+     "e2e_camera.py (start/stop, segmentation from video); test_import_videos.py::test_build_frame_matches_browser_format"],
+    ["FR-2", "Segmentation: frontend/js/segmenter.js; backend/segment.py",
+     "segmenter.test.mjs; test_segment_parity.py::test_python_cuts_match_the_browser_segmenter"],
+    ["FR-3", "GestureClassifier: backend/features.py, model.py, seqnet.py",
+     "test_lab10.py::test_predict_mode_partitions, test_predict_sequence_length, test_tc14_no_hand_visible; "
+     "test_robustness.py::test_left_handed_signer_is_recognised_when_trained_right_handed"],
+    ["FR-4", "DigitGesture / letters: frontend/js/fingerspell.js",
+     "e2e_grammar.py (held letters -> word); test_grammar.py::test_fingerspelling_and_numbers"],
+    ["FR-5", "Confidence: frontend/js/confidence.js, backend/model.py",
+     "test_lab10.py::test_confidence_decision_table; confidence.test.mjs; "
+     "test_live_parity.py::test_novelty_scale_ignores_the_other_version_of_the_same_recording"],
+    ["FR-6", "TranslationSession: backend/translator.py; frontend/js/nonmanual.js, speech.js",
+     "test_grammar.py::test_rules, test_greetings_tense_negation_and_questions; e2e_grammar.py; e2e_pilot.py"],
+    ["FR-7", "Text to Sign: backend/reverse.py; frontend/js/player.js",
+     "test_grammar.py::test_text_to_sign_plan_and_api, test_text_to_sign_unknown_words_without_alphabet; player.test.mjs"],
+    ["FR-8", "Vocabulary, demo: backend/demo.py, app.py",
+     "test_lab10.py::test_tc46_demo_preset_uses_only_strong_word_signs, test_tc52_demo_ranks_by_heldout_f1_when_available; e2e_browser.py (debug view)"],
+    ["FR-9", "Training: backend/model.py, app.py (TrainingManager); scripts/import_videos.py",
+     "test_lab10.py::test_tc25_training_state_machine; test_lab10_properties.py::test_samples_per_sign_boundaries; "
+     "test_live_parity.py::test_versions_of_one_recording_never_split_across_cv_folds; test_import_videos.py::test_import_flow"],
+    ["FR-10", "Signer: backend/people.py",
+     "test_hardening.py::test_consent_required, test_session_resume_accept_reject, test_withdraw_deletes_everything_and_retrains_without_it"],
+    ["FR-11", "TranslationLog: backend/store.py, backup.py",
+     "test_grammar.py::test_history_persists; test_hardening.py::test_backup_wipe_restore, test_daily_backup_due"],
+    ["FR-12", "Access control: backend/security.py",
+     "test_hardening.py::test_access_code_required_and_checked, test_per_user_tokens_and_lockout; e2e_pilot.py"],
+], [0.6, 2.4, 3.5], size=8.5)
+
+heading("Appendix B: running the system")
 for ln in [r"start.bat    (Windows: creates .venv, installs requirements, opens http://localhost:8000)",
            r".venv\Scripts\python -m pytest tests     node --test tests/*.mjs",
            r".venv\Scripts\python scripts\evaluate.py --live --model cnn     (held-out evaluation)",
