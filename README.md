@@ -9,9 +9,9 @@ or a small server; video never leaves the browser.
 **What it is not:** a full ISL translator or an interpreter. It knows **106 signs** in the shipped model: 71 words
 and phrases (greetings, pronouns, days and time words, 33 adjectives) in **Words & sentences** mode, and letters
 A-Z and digits 1-9 in a separate **Fingerspell** mode. It does not understand natural continuous signing: you sign
-one taught word at a time, lowering your hands (or pausing) between words. On recording sessions it never saw it
-gets **54.7%** of words right first time (73.3% in its top three), so it makes mistakes and must not be used for
-medical, legal, exam, emergency or money matters. See [LIMITATIONS.md](LIMITATIONS.md).
+one taught word at a time, lowering your hands (or pausing) between words. On recording sessions it never saw, fed
+exactly what the live app sends, it gets **63.3%** of word signs right first time (82.0% in its top three), so it
+makes mistakes and must not be used for medical, legal, exam, emergency or money matters. See [LIMITATIONS.md](LIMITATIONS.md).
 
 > Assistive aid. Not a replacement for a qualified interpreter. Recognises only the signs it has been taught.
 
@@ -149,7 +149,25 @@ backup folders, limits, log level), daily backups (`scripts/backup.py`, `scripts
 
 ## Measured (see the reports for details)
 
-Release 2.1 (2026-10-26; 106 signs, temporal 1D-CNN):
+Release 2.2 (2026-10-27; live-recognition audit, reports/audit/AUDIT.md):
+- **Cause of poor live recognition:** training clips were whole recordings (hands coming up, sign, hands going
+  down) while the live app sends only the part between raising and lowering the hands - a median 52% of the clip;
+  5.7% of word clips are never cut at all. Letter/digit photos mostly had no body pose (hand-centred features)
+  while the live camera always has one. Browser and importer landmarks were checked and agree (feature cosine
+  0.978-0.9997 on 4 videos, same top-1).
+- **Fix:** words are trained on the whole clip and on exactly what the browser segmenter cuts (`backend/segment.py`,
+  identical to `segmenter.js` on all 652 clips); letters/digits are learned and recognised without the body pose;
+  feature set v2 adds wrist velocity and the hand-to-hand vector (FEATURES.md).
+- Held-out recording sessions, evaluated as the app is used (`scripts/evaluate.py --live`, 618 word clips): CNN
+  **51.8% -> 63.3% top-1**, 71.4% -> 82.0% top-3, macro-F1 0.508 -> 0.644; letter/digit photos 96.7% -> 97.5%.
+  SVM 10.8% -> 37.5%, logistic regression 17.0% -> 39.6%, MLP 18.3% -> 42.6% on the same folds; the CNN stays.
+- Confidence states: false rejects 2.6% -> 5.5%; confident answers right 97.2% -> 98.0%; random movements
+  rejected 87/150 -> 136/150; but never-trained signs shown as a confident wrong word 6/78 -> 34/78.
+- Most confused (held-out sessions): How are you -> Healthy, Tuesday -> Friday, Minute -> Fast, Thursday ->
+  Yesterday, Hour -> Time; Sunday, It and Today are often not cut by the segmenter at all (hands kept low).
+
+Release 2.1 (2026-10-26; 106 signs, temporal 1D-CNN). These figures test whole clips, which **overstated** live
+accuracy (see 2.2):
 - Import: 1,212 samples for 106 signs (adds 196 INCLUDE clips for 33 adjectives, 6 per sign, none skipped).
 - In-app 3-fold cross-validation (split by clip, optimistic): accuracy 0.922, macro-F1 0.909 (the 1D-CNN; SVM 0.779,
   logistic regression 0.765 on the same folds). Demo words all keep F1 >= 0.80 (docs/lab10/retrain_result.json).

@@ -1,5 +1,28 @@
 # Changelog
 
+## 2.2.0 - 2026-10-27: live-recognition audit
+- Fix (main cause of poor live recognition): word signs were trained on whole recordings, but the live app sends
+  only what the browser segmenter cuts (a median 52% of the clip). Training now uses the whole clip and the live
+  cut (`ISL_TRAIN_VIEW=both`), with `backend/segment.py`, a Python port of `segmenter.js` that cuts all 652 word
+  clips identically (tests/test_segment_parity.py). Held-out sessions, as the app is used: 51.8% -> 63.3% top-1.
+- Fix: letter/digit photos mostly had no body pose (hand-centred features) while the live camera always has one;
+  letters/digits are now learned and recognised without the body pose (`ISL_SPELL_WITHOUT_POSE=1`).
+- Feature set v2 (default): adds wrist velocity and the right-left wrist vector (FEATURES.md); the model file
+  records its feature set and training view, so older models keep working.
+- `scripts/evaluate.py --live`: evaluates as the app is used (live cuts, mode-aware, missed signs count).
+- Audit tools: `scripts/parity_eval.py`, `scripts/letters_parity.py`, `scripts/parity/browser_vs_python.py`
+  (browser vs importer landmarks: mean distance 0.0024-0.0033 image heights), `scripts/parity/compare_all.sh`.
+- Recognition debug view (Settings): L/R labels on the tracked hands; frames, hands, novelty and margin under the
+  top-3 guesses. `tests/webcam_check.py`: sign the demo words with a real camera and get a results table.
+- Confidence thresholds recalibrated; trade-off documented: unknown signs shown as confident 6/78 -> 34/78.
+- Fix: the trainer's cross-validation is grouped by recording (a clip's whole and cut versions could fall in
+  different folds and inflated the in-app figure to 96.6%; grouped: 93.8%).
+- Fix: after in-app training, correctly recognised signs (99%) could be rejected as not understood: a clip's own
+  whole/cut twin was counted as its nearest neighbour, so the novelty scale collapsed. Twins are now excluded
+  (found by e2e_grammar / e2e_pilot; the shipped model was trained before the fix and calibrated on its own scale).
+- Tests: segmenter parity, training view, spell-mode pose, feature invariances (body-relative, not hand-centred),
+  grouped folds, novelty scale with twin clips.
+
 ## 2.1.0 - 2026-10-26: word and sentence translation
 - Fix: the Translate tab answered mostly with letters and digits. New **Words & sentences / Fingerspell** switch:
   words mode never answers with a letter or digit (`/api/predict` `mode`), fingerspell mode only with them.

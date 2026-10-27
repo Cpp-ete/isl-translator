@@ -1,0 +1,17 @@
+{
+ "model": "cnn",
+ "cv_accuracy": 0.9660645867542419,
+ "macro_f1": 0.9671798232998562,
+ "cv_accuracy_by_model": {
+  "svm": 0.8248494800218937,
+  "logreg": 0.8035030103995622,
+  "cnn": 0.9660645867542419
+ },
+ "n_samples": 1212,
+ "n_training_clips": 1827,
+ "n_signs": 106,
+ "seconds": 885.6,
+ "feature_set": "v2",
+ "train_view": "both",
+ "spell_without_pose": true
+}

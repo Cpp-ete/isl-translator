@@ -1,0 +1,1729 @@
+{
+ "date": "2026-10-27",
+ "split": "session",
+ "folds": 5,
+ "augment": 6,
+ "model": "cnn",
+ "seed": 7,
+ "live": true,
+ "train_view": "both",
+ "feature_set": "v1",
+ "spell_without_pose": true,
+ "missed_by_segmenter": 37,
+ "n_samples": 1208,
+ "n_signs": 98,
+ "oov_signs": [
+  "alright",
+  "w_blind",
+  "w_long",
+  "w_strong",
+  "1",
+  "letter_c",
+  "letter_o"
+ ],
+ "groups": {
+  "signer": 0,
+  "session": 8
+ },
+ "samples_by_split": {
+  "sample": 512,
+  "session": 618
+ },
+ "train_seconds_per_fold": 145.0,
+ "overall": {
+  "n": 1130,
+  "top1": 0.7752,
+  "top3": 0.8903,
+  "macro_f1": 0.7341,
+  "per_sign": {
+   "2": {
+    "precision": 0.8333,
+    "recall": 0.9375,
+    "f1": 0.8824,
+    "support": 16
+   },
+   "3": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "support": 16
+   },
+   "4": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "support": 16
+   },
+   "5": {
+    "precision": 0.8824,
+    "recall": 0.9375,
+    "f1": 0.9091,
+    "support": 16
+   },
+   "6": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "support": 16
+   },
+   "7": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "support": 16
+   },
+   "8": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "support": 16
+   },
+   "9": {
+    "precision": 0.8889,
+    "recall": 1.0,
+    "f1": 0.9412,
+    "support": 16
+   },
+   "big_large": {
+    "precision": 0.8,
+    "recall": 0.6667,
+    "f1": 0.7273,
+    "support": 6
+   },
+   "good_evening": {
+    "precision": 0.5833,
+    "recall": 0.5833,
+    "f1": 0.5833,
+    "support": 12
+   },
+   "good_morning": {
+    "precision": 0.6154,
+    "recall": 0.6667,
+    "f1": 0.64,
+    "support": 12
+   },
+   "healthy": {
+    "precision": 0.3333,
+    "recall": 0.3333,
+    "f1": 0.3333,
+    "support": 6
+   },
+   "hello": {
+    "precision": 1.0,
+    "recall": 0.75,
+    "f1": 0.8571,
+    "support": 12
+   },
+   "letter_a": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "support": 16
+   },
+   "letter_b": {
+    "precision": 0.8824,
+    "recall": 0.9375,
+    "f1": 0.9091,
+    "support": 16
+   },
+   "letter_d": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "support": 16
+   },
+   "letter_e": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "support": 16
+   },
+   "letter_f": {
+    "precision": 0.9412,
+    "recall": 1.0,
+    "f1": 0.9697,
+    "support": 16
+   },
+   "letter_g": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "support": 16
+   },
+   "letter_h": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "support": 16
+   },
+   "letter_i": {
+    "precision": 1.0,
+    "recall": 0.8125,
+    "f1": 0.8966,
+    "support": 16
+   },
+   "letter_j": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "support": 16
+   },
+   "letter_k": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "support": 16
+   },
+   "letter_l": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "support": 16
+   },
+   "letter_m": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "support": 16
+   },
+   "letter_n": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "support": 16
+   },
+   "letter_p": {
+    "precision": 1.0,
+    "recall": 0.8125,
+    "f1": 0.8966,
+    "support": 16
+   },
+   "letter_q": {
+    "precision": 0.8889,
+    "recall": 1.0,
+    "f1": 0.9412,
+    "support": 16
+   },
+   "letter_r": {
+    "precision": 0.9412,
+    "recall": 1.0,
+    "f1": 0.9697,
+    "support": 16
+   },
+   "letter_s": {
+    "precision": 1.0,
+    "recall": 0.875,
+    "f1": 0.9333,
+    "support": 16
+   },
+   "letter_t": {
+    "precision": 1.0,
+    "recall": 0.9375,
+    "f1": 0.9677,
+    "support": 16
+   },
+   "letter_u": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "support": 16
+   },
+   "letter_v": {
+    "precision": 1.0,
+    "recall": 0.9375,
+    "f1": 0.9677,
+    "support": 16
+   },
+   "letter_w": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "support": 16
+   },
+   "letter_x": {
+    "precision": 0.9412,
+    "recall": 1.0,
+    "f1": 0.9697,
+    "support": 16
+   },
+   "letter_y": {
+    "precision": 0.9412,
+    "recall": 1.0,
+    "f1": 0.9697,
+    "support": 16
+   },
+   "letter_z": {
+    "precision": 1.0,
+    "recall": 0.875,
+    "f1": 0.9333,
+    "support": 16
+   },
+   "p_good_afternoon": {
+    "precision": 0.6667,
+    "recall": 1.0,
+    "f1": 0.8,
+    "support": 12
+   },
+   "p_good_night": {
+    "precision": 0.8462,
+    "recall": 0.9167,
+    "f1": 0.88,
+    "support": 12
+   },
+   "p_how_are_you": {
+    "precision": 0.6667,
+    "recall": 0.6667,
+    "f1": 0.6667,
+    "support": 12
+   },
+   "pleased": {
+    "precision": 0.8462,
+    "recall": 0.9167,
+    "f1": 0.88,
+    "support": 12
+   },
+   "quiet": {
+    "precision": 0.6667,
+    "recall": 1.0,
+    "f1": 0.8,
+    "support": 6
+   },
+   "small_little": {
+    "precision": 0.8,
+    "recall": 0.6667,
+    "f1": 0.7273,
+    "support": 6
+   },
+   "thank_you": {
+    "precision": 0.8,
+    "recall": 0.6667,
+    "f1": 0.7273,
+    "support": 12
+   },
+   "w_afternoon": {
+    "precision": 0.6667,
+    "recall": 0.6667,
+    "f1": 0.6667,
+    "support": 12
+   },
+   "w_bad": {
+    "precision": 0.8,
+    "recall": 0.6667,
+    "f1": 0.7273,
+    "support": 6
+   },
+   "w_beautiful": {
+    "precision": 1.0,
+    "recall": 0.1667,
+    "f1": 0.2857,
+    "support": 6
+   },
+   "w_cheap": {
+    "precision": 0.8571,
+    "recall": 1.0,
+    "f1": 0.9231,
+    "support": 6
+   },
+   "w_clean": {
+    "precision": 1.0,
+    "recall": 0.6667,
+    "f1": 0.8,
+    "support": 6
+   },
+   "w_cold": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "support": 6
+   },
+   "w_deaf": {
+    "precision": 1.0,
+    "recall": 0.1667,
+    "f1": 0.2857,
+    "support": 6
+   },
+   "w_dirty": {
+    "precision": 0.6667,
+    "recall": 0.6667,
+    "f1": 0.6667,
+    "support": 6
+   },
+   "w_evening": {
+    "precision": 0.5714,
+    "recall": 0.3333,
+    "f1": 0.4211,
+    "support": 12
+   },
+   "w_expensive": {
+    "precision": 0.8333,
+    "recall": 0.8333,
+    "f1": 0.8333,
+    "support": 6
+   },
+   "w_fast": {
+    "precision": 0.1111,
+    "recall": 0.1667,
+    "f1": 0.1333,
+    "support": 6
+   },
+   "w_friday": {
+    "precision": 0.4545,
+    "recall": 0.8333,
+    "f1": 0.5882,
+    "support": 12
+   },
+   "w_good": {
+    "precision": 0.1429,
+    "recall": 0.1667,
+    "f1": 0.1538,
+    "support": 6
+   },
+   "w_happy": {
+    "precision": 0.5,
+    "recall": 0.8333,
+    "f1": 0.625,
+    "support": 6
+   },
+   "w_he": {
+    "precision": 1.0,
+    "recall": 0.8333,
+    "f1": 0.9091,
+    "support": 12
+   },
+   "w_heavy": {
+    "precision": 0.5,
+    "recall": 0.3333,
+    "f1": 0.4,
+    "support": 6
+   },
+   "w_hot": {
+    "precision": 0.5,
+    "recall": 0.8333,
+    "f1": 0.625,
+    "support": 6
+   },
+   "w_hour": {
+    "precision": 1.0,
+    "recall": 0.5,
+    "f1": 0.6667,
+    "support": 12
+   },
+   "w_i": {
+    "precision": 0.75,
+    "recall": 0.75,
+    "f1": 0.75,
+    "support": 12
+   },
+   "w_it": {
+    "precision": 1.0,
+    "recall": 0.5,
+    "f1": 0.6667,
+    "support": 12
+   },
+   "w_loud": {
+    "precision": 0.8571,
+    "recall": 1.0,
+    "f1": 0.9231,
+    "support": 6
+   },
+   "w_minute": {
+    "precision": 0.2857,
+    "recall": 0.1667,
+    "f1": 0.2105,
+    "support": 12
+   },
+   "w_monday": {
+    "precision": 0.7857,
+    "recall": 0.9167,
+    "f1": 0.8462,
+    "support": 12
+   },
+   "w_month": {
+    "precision": 0.8,
+    "recall": 0.6667,
+    "f1": 0.7273,
+    "support": 12
+   },
+   "w_morning": {
+    "precision": 0.3333,
+    "recall": 0.4167,
+    "f1": 0.3704,
+    "support": 12
+   },
+   "w_new": {
+    "precision": 0.75,
+    "recall": 0.5,
+    "f1": 0.6,
+    "support": 6
+   },
+   "w_night": {
+    "precision": 0.5,
+    "recall": 0.25,
+    "f1": 0.3333,
+    "support": 12
+   },
+   "w_old": {
+    "precision": 0.2308,
+    "recall": 0.5,
+    "f1": 0.3158,
+    "support": 6
+   },
+   "w_poor": {
+    "precision": 0.5,
+    "recall": 0.3333,
+    "f1": 0.4,
+    "support": 6
+   },
+   "w_rich": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "support": 6
+   },
+   "w_sad": {
+    "precision": 1.0,
+    "recall": 0.6667,
+    "f1": 0.8,
+    "support": 6
+   },
+   "w_saturday": {
+    "precision": 1.0,
+    "recall": 0.5,
+    "f1": 0.6667,
+    "support": 12
+   },
+   "w_second": {
+    "precision": 0.2308,
+    "recall": 0.25,
+    "f1": 0.24,
+    "support": 12
+   },
+   "w_she": {
+    "precision": 1.0,
+    "recall": 0.8333,
+    "f1": 0.9091,
+    "support": 12
+   },
+   "w_short": {
+    "precision": 0.7143,
+    "recall": 0.8333,
+    "f1": 0.7692,
+    "support": 6
+   },
+   "w_sick": {
+    "precision": 0.625,
+    "recall": 0.8333,
+    "f1": 0.7143,
+    "support": 6
+   },
+   "w_slow": {
+    "precision": 0.6667,
+    "recall": 0.6667,
+    "f1": 0.6667,
+    "support": 6
+   },
+   "w_sunday": {
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "support": 12
+   },
+   "w_tall": {
+    "precision": 0.5714,
+    "recall": 0.6667,
+    "f1": 0.6154,
+    "support": 6
+   },
+   "w_they": {
+    "precision": 0.8462,
+    "recall": 0.9167,
+    "f1": 0.88,
+    "support": 12
+   },
+   "w_thursday": {
+    "precision": 0.4444,
+    "recall": 0.3333,
+    "f1": 0.381,
+    "support": 12
+   },
+   "w_time": {
+    "precision": 0.6875,
+    "recall": 0.9167,
+    "f1": 0.7857,
+    "support": 12
+   },
+   "w_today": {
+    "precision": 0.75,
+    "recall": 0.5,
+    "f1": 0.6,
+    "support": 12
+   },
+   "w_tomorrow": {
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "support": 12
+   },
+   "w_tuesday": {
+    "precision": 0.75,
+    "recall": 0.25,
+    "f1": 0.375,
+    "support": 12
+   },
+   "w_we": {
+    "precision": 0.5,
+    "recall": 0.4167,
+    "f1": 0.4545,
+    "support": 12
+   },
+   "w_weak": {
+    "precision": 0.8571,
+    "recall": 1.0,
+    "f1": 0.9231,
+    "support": 6
+   },
+   "w_wednesday": {
+    "precision": 0.8571,
+    "recall": 0.5,
+    "f1": 0.6316,
+    "support": 12
+   },
+   "w_week": {
+    "precision": 0.5714,
+    "recall": 0.6667,
+    "f1": 0.6154,
+    "support": 12
+   },
+   "w_year": {
+    "precision": 0.5455,
+    "recall": 0.5,
+    "f1": 0.5217,
+    "support": 12
+   },
+   "w_yesterday": {
+    "precision": 0.75,
+    "recall": 0.75,
+    "f1": 0.75,
+    "support": 12
+   },
+   "w_you": {
+    "precision": 0.625,
+    "recall": 0.8333,
+    "f1": 0.7143,
+    "support": 12
+   },
+   "w_you_plural": {
+    "precision": 0.5882,
+    "recall": 0.8333,
+    "f1": 0.6897,
+    "support": 12
+   },
+   "w_young": {
+    "precision": 0.5455,
+    "recall": 1.0,
+    "f1": 0.7059,
+    "support": 6
+   }
+  },
+  "confusions": [
+   {
+    "true": "w_minute",
+    "predicted": "w_fast",
+    "count": 8
+   },
+   {
+    "true": "w_sunday",
+    "predicted": "<missed>",
+    "count": 7
+   },
+   {
+    "true": "w_night",
+    "predicted": "w_morning",
+    "count": 7
+   },
+   {
+    "true": "w_it",
+    "predicted": "<missed>",
+    "count": 6
+   },
+   {
+    "true": "w_tuesday",
+    "predicted": "w_friday",
+    "count": 6
+   },
+   {
+    "true": "w_today",
+    "predicted": "<missed>",
+    "count": 5
+   },
+   {
+    "true": "w_morning",
+    "predicted": "w_old",
+    "count": 5
+   },
+   {
+    "true": "p_how_are_you",
+    "predicted": "healthy",
+    "count": 4
+   },
+   {
+    "true": "healthy",
+    "predicted": "p_how_are_you",
+    "count": 4
+   },
+   {
+    "true": "w_fast",
+    "predicted": "w_minute",
+    "count": 4
+   },
+   {
+    "true": "w_thursday",
+    "predicted": "w_old",
+    "count": 4
+   },
+   {
+    "true": "w_afternoon",
+    "predicted": "p_good_afternoon",
+    "count": 4
+   },
+   {
+    "true": "w_hour",
+    "predicted": "w_time",
+    "count": 4
+   },
+   {
+    "true": "w_sunday",
+    "predicted": "w_friday",
+    "count": 4
+   },
+   {
+    "true": "w_tomorrow",
+    "predicted": "w_young",
+    "count": 4
+   },
+   {
+    "true": "w_second",
+    "predicted": "w_you_plural",
+    "count": 3
+   },
+   {
+    "true": "good_morning",
+    "predicted": "w_good",
+    "count": 3
+   },
+   {
+    "true": "hello",
+    "predicted": "w_afternoon",
+    "count": 3
+   },
+   {
+    "true": "w_beautiful",
+    "predicted": "w_good",
+    "count": 3
+   },
+   {
+    "true": "w_i",
+    "predicted": "w_you",
+    "count": 3
+   }
+  ],
+  "calibration": [
+   {
+    "bin": "0.0-0.1",
+    "n": 42,
+    "confidence": 0.011,
+    "accuracy": 0.0
+   },
+   {
+    "bin": "0.1-0.2",
+    "n": 68,
+    "confidence": 0.157,
+    "accuracy": 0.279
+   },
+   {
+    "bin": "0.2-0.3",
+    "n": 80,
+    "confidence": 0.247,
+    "accuracy": 0.375
+   },
+   {
+    "bin": "0.3-0.4",
+    "n": 68,
+    "confidence": 0.35,
+    "accuracy": 0.485
+   },
+   {
+    "bin": "0.4-0.5",
+    "n": 73,
+    "confidence": 0.448,
+    "accuracy": 0.562
+   },
+   {
+    "bin": "0.5-0.6",
+    "n": 73,
+    "confidence": 0.549,
+    "accuracy": 0.726
+   },
+   {
+    "bin": "0.6-0.7",
+    "n": 54,
+    "confidence": 0.648,
+    "accuracy": 0.815
+   },
+   {
+    "bin": "0.7-0.8",
+    "n": 52,
+    "confidence": 0.755,
+    "accuracy": 0.827
+   },
+   {
+    "bin": "0.8-0.9",
+    "n": 86,
+    "confidence": 0.847,
+    "accuracy": 0.93
+   },
+   {
+    "bin": "0.9-1.0",
+    "n": 534,
+    "confidence": 0.961,
+    "accuracy": 0.998
+   }
+  ],
+  "ece": 0.079
+ },
+ "by_split": {
+  "sample": {
+   "n": 512,
+   "top1": 0.9707,
+   "top3": 0.9824,
+   "macro_f1": 0.9705,
+   "per_sign": {
+    "2": {
+     "precision": 0.8333,
+     "recall": 0.9375,
+     "f1": 0.8824,
+     "support": 16
+    },
+    "3": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "support": 16
+    },
+    "4": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "support": 16
+    },
+    "5": {
+     "precision": 0.8824,
+     "recall": 0.9375,
+     "f1": 0.9091,
+     "support": 16
+    },
+    "6": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "support": 16
+    },
+    "7": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "support": 16
+    },
+    "8": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "support": 16
+    },
+    "9": {
+     "precision": 0.8889,
+     "recall": 1.0,
+     "f1": 0.9412,
+     "support": 16
+    },
+    "letter_a": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "support": 16
+    },
+    "letter_b": {
+     "precision": 0.8824,
+     "recall": 0.9375,
+     "f1": 0.9091,
+     "support": 16
+    },
+    "letter_d": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "support": 16
+    },
+    "letter_e": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "support": 16
+    },
+    "letter_f": {
+     "precision": 0.9412,
+     "recall": 1.0,
+     "f1": 0.9697,
+     "support": 16
+    },
+    "letter_g": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "support": 16
+    },
+    "letter_h": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "support": 16
+    },
+    "letter_i": {
+     "precision": 1.0,
+     "recall": 0.8125,
+     "f1": 0.8966,
+     "support": 16
+    },
+    "letter_j": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "support": 16
+    },
+    "letter_k": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "support": 16
+    },
+    "letter_l": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "support": 16
+    },
+    "letter_m": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "support": 16
+    },
+    "letter_n": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "support": 16
+    },
+    "letter_p": {
+     "precision": 1.0,
+     "recall": 0.8125,
+     "f1": 0.8966,
+     "support": 16
+    },
+    "letter_q": {
+     "precision": 0.8889,
+     "recall": 1.0,
+     "f1": 0.9412,
+     "support": 16
+    },
+    "letter_r": {
+     "precision": 0.9412,
+     "recall": 1.0,
+     "f1": 0.9697,
+     "support": 16
+    },
+    "letter_s": {
+     "precision": 1.0,
+     "recall": 0.875,
+     "f1": 0.9333,
+     "support": 16
+    },
+    "letter_t": {
+     "precision": 1.0,
+     "recall": 0.9375,
+     "f1": 0.9677,
+     "support": 16
+    },
+    "letter_u": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "support": 16
+    },
+    "letter_v": {
+     "precision": 1.0,
+     "recall": 0.9375,
+     "f1": 0.9677,
+     "support": 16
+    },
+    "letter_w": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "support": 16
+    },
+    "letter_x": {
+     "precision": 0.9412,
+     "recall": 1.0,
+     "f1": 0.9697,
+     "support": 16
+    },
+    "letter_y": {
+     "precision": 0.9412,
+     "recall": 1.0,
+     "f1": 0.9697,
+     "support": 16
+    },
+    "letter_z": {
+     "precision": 1.0,
+     "recall": 0.875,
+     "f1": 0.9333,
+     "support": 16
+    }
+   },
+   "confusions": [
+    {
+     "true": "letter_z",
+     "predicted": "letter_b",
+     "count": 2
+    },
+    {
+     "true": "letter_p",
+     "predicted": "letter_q",
+     "count": 2
+    },
+    {
+     "true": "letter_i",
+     "predicted": "9",
+     "count": 2
+    },
+    {
+     "true": "letter_p",
+     "predicted": "5",
+     "count": 1
+    },
+    {
+     "true": "letter_v",
+     "predicted": "2",
+     "count": 1
+    },
+    {
+     "true": "5",
+     "predicted": "2",
+     "count": 1
+    },
+    {
+     "true": "letter_i",
+     "predicted": "2",
+     "count": 1
+    },
+    {
+     "true": "2",
+     "predicted": "5",
+     "count": 1
+    },
+    {
+     "true": "letter_s",
+     "predicted": "letter_r",
+     "count": 1
+    },
+    {
+     "true": "letter_b",
+     "predicted": "letter_y",
+     "count": 1
+    },
+    {
+     "true": "letter_s",
+     "predicted": "letter_f",
+     "count": 1
+    },
+    {
+     "true": "letter_t",
+     "predicted": "letter_x",
+     "count": 1
+    }
+   ],
+   "calibration": [
+    {
+     "bin": "0.1-0.2",
+     "n": 4,
+     "confidence": 0.173,
+     "accuracy": 0.25
+    },
+    {
+     "bin": "0.2-0.3",
+     "n": 7,
+     "confidence": 0.264,
+     "accuracy": 0.0
+    },
+    {
+     "bin": "0.4-0.5",
+     "n": 1,
+     "confidence": 0.416,
+     "accuracy": 0.0
+    },
+    {
+     "bin": "0.5-0.6",
+     "n": 3,
+     "confidence": 0.563,
+     "accuracy": 0.333
+    },
+    {
+     "bin": "0.6-0.7",
+     "n": 3,
+     "confidence": 0.656,
+     "accuracy": 1.0
+    },
+    {
+     "bin": "0.7-0.8",
+     "n": 5,
+     "confidence": 0.76,
+     "accuracy": 0.6
+    },
+    {
+     "bin": "0.8-0.9",
+     "n": 15,
+     "confidence": 0.862,
+     "accuracy": 1.0
+    },
+    {
+     "bin": "0.9-1.0",
+     "n": 474,
+     "confidence": 0.964,
+     "accuracy": 1.0
+    }
+   ],
+   "ece": 0.0475
+  },
+  "session": {
+   "n": 618,
+   "top1": 0.6133,
+   "top3": 0.8139,
+   "macro_f1": 0.6195,
+   "per_sign": {
+    "big_large": {
+     "precision": 0.8,
+     "recall": 0.6667,
+     "f1": 0.7273,
+     "support": 6
+    },
+    "good_evening": {
+     "precision": 0.5833,
+     "recall": 0.5833,
+     "f1": 0.5833,
+     "support": 12
+    },
+    "good_morning": {
+     "precision": 0.6154,
+     "recall": 0.6667,
+     "f1": 0.64,
+     "support": 12
+    },
+    "healthy": {
+     "precision": 0.3333,
+     "recall": 0.3333,
+     "f1": 0.3333,
+     "support": 6
+    },
+    "hello": {
+     "precision": 1.0,
+     "recall": 0.75,
+     "f1": 0.8571,
+     "support": 12
+    },
+    "p_good_afternoon": {
+     "precision": 0.6667,
+     "recall": 1.0,
+     "f1": 0.8,
+     "support": 12
+    },
+    "p_good_night": {
+     "precision": 0.8462,
+     "recall": 0.9167,
+     "f1": 0.88,
+     "support": 12
+    },
+    "p_how_are_you": {
+     "precision": 0.6667,
+     "recall": 0.6667,
+     "f1": 0.6667,
+     "support": 12
+    },
+    "pleased": {
+     "precision": 0.8462,
+     "recall": 0.9167,
+     "f1": 0.88,
+     "support": 12
+    },
+    "quiet": {
+     "precision": 0.6667,
+     "recall": 1.0,
+     "f1": 0.8,
+     "support": 6
+    },
+    "small_little": {
+     "precision": 0.8,
+     "recall": 0.6667,
+     "f1": 0.7273,
+     "support": 6
+    },
+    "thank_you": {
+     "precision": 0.8,
+     "recall": 0.6667,
+     "f1": 0.7273,
+     "support": 12
+    },
+    "w_afternoon": {
+     "precision": 0.6667,
+     "recall": 0.6667,
+     "f1": 0.6667,
+     "support": 12
+    },
+    "w_bad": {
+     "precision": 0.8,
+     "recall": 0.6667,
+     "f1": 0.7273,
+     "support": 6
+    },
+    "w_beautiful": {
+     "precision": 1.0,
+     "recall": 0.1667,
+     "f1": 0.2857,
+     "support": 6
+    },
+    "w_cheap": {
+     "precision": 0.8571,
+     "recall": 1.0,
+     "f1": 0.9231,
+     "support": 6
+    },
+    "w_clean": {
+     "precision": 1.0,
+     "recall": 0.6667,
+     "f1": 0.8,
+     "support": 6
+    },
+    "w_cold": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "support": 6
+    },
+    "w_deaf": {
+     "precision": 1.0,
+     "recall": 0.1667,
+     "f1": 0.2857,
+     "support": 6
+    },
+    "w_dirty": {
+     "precision": 0.6667,
+     "recall": 0.6667,
+     "f1": 0.6667,
+     "support": 6
+    },
+    "w_evening": {
+     "precision": 0.5714,
+     "recall": 0.3333,
+     "f1": 0.4211,
+     "support": 12
+    },
+    "w_expensive": {
+     "precision": 0.8333,
+     "recall": 0.8333,
+     "f1": 0.8333,
+     "support": 6
+    },
+    "w_fast": {
+     "precision": 0.1111,
+     "recall": 0.1667,
+     "f1": 0.1333,
+     "support": 6
+    },
+    "w_friday": {
+     "precision": 0.4545,
+     "recall": 0.8333,
+     "f1": 0.5882,
+     "support": 12
+    },
+    "w_good": {
+     "precision": 0.1429,
+     "recall": 0.1667,
+     "f1": 0.1538,
+     "support": 6
+    },
+    "w_happy": {
+     "precision": 0.5,
+     "recall": 0.8333,
+     "f1": 0.625,
+     "support": 6
+    },
+    "w_he": {
+     "precision": 1.0,
+     "recall": 0.8333,
+     "f1": 0.9091,
+     "support": 12
+    },
+    "w_heavy": {
+     "precision": 0.5,
+     "recall": 0.3333,
+     "f1": 0.4,
+     "support": 6
+    },
+    "w_hot": {
+     "precision": 0.5,
+     "recall": 0.8333,
+     "f1": 0.625,
+     "support": 6
+    },
+    "w_hour": {
+     "precision": 1.0,
+     "recall": 0.5,
+     "f1": 0.6667,
+     "support": 12
+    },
+    "w_i": {
+     "precision": 0.75,
+     "recall": 0.75,
+     "f1": 0.75,
+     "support": 12
+    },
+    "w_it": {
+     "precision": 1.0,
+     "recall": 0.5,
+     "f1": 0.6667,
+     "support": 12
+    },
+    "w_loud": {
+     "precision": 0.8571,
+     "recall": 1.0,
+     "f1": 0.9231,
+     "support": 6
+    },
+    "w_minute": {
+     "precision": 0.2857,
+     "recall": 0.1667,
+     "f1": 0.2105,
+     "support": 12
+    },
+    "w_monday": {
+     "precision": 0.7857,
+     "recall": 0.9167,
+     "f1": 0.8462,
+     "support": 12
+    },
+    "w_month": {
+     "precision": 0.8,
+     "recall": 0.6667,
+     "f1": 0.7273,
+     "support": 12
+    },
+    "w_morning": {
+     "precision": 0.3333,
+     "recall": 0.4167,
+     "f1": 0.3704,
+     "support": 12
+    },
+    "w_new": {
+     "precision": 0.75,
+     "recall": 0.5,
+     "f1": 0.6,
+     "support": 6
+    },
+    "w_night": {
+     "precision": 0.5,
+     "recall": 0.25,
+     "f1": 0.3333,
+     "support": 12
+    },
+    "w_old": {
+     "precision": 0.2308,
+     "recall": 0.5,
+     "f1": 0.3158,
+     "support": 6
+    },
+    "w_poor": {
+     "precision": 0.5,
+     "recall": 0.3333,
+     "f1": 0.4,
+     "support": 6
+    },
+    "w_rich": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "support": 6
+    },
+    "w_sad": {
+     "precision": 1.0,
+     "recall": 0.6667,
+     "f1": 0.8,
+     "support": 6
+    },
+    "w_saturday": {
+     "precision": 1.0,
+     "recall": 0.5,
+     "f1": 0.6667,
+     "support": 12
+    },
+    "w_second": {
+     "precision": 0.2308,
+     "recall": 0.25,
+     "f1": 0.24,
+     "support": 12
+    },
+    "w_she": {
+     "precision": 1.0,
+     "recall": 0.8333,
+     "f1": 0.9091,
+     "support": 12
+    },
+    "w_short": {
+     "precision": 0.7143,
+     "recall": 0.8333,
+     "f1": 0.7692,
+     "support": 6
+    },
+    "w_sick": {
+     "precision": 0.625,
+     "recall": 0.8333,
+     "f1": 0.7143,
+     "support": 6
+    },
+    "w_slow": {
+     "precision": 0.6667,
+     "recall": 0.6667,
+     "f1": 0.6667,
+     "support": 6
+    },
+    "w_sunday": {
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1": 0.0,
+     "support": 12
+    },
+    "w_tall": {
+     "precision": 0.5714,
+     "recall": 0.6667,
+     "f1": 0.6154,
+     "support": 6
+    },
+    "w_they": {
+     "precision": 0.8462,
+     "recall": 0.9167,
+     "f1": 0.88,
+     "support": 12
+    },
+    "w_thursday": {
+     "precision": 0.4444,
+     "recall": 0.3333,
+     "f1": 0.381,
+     "support": 12
+    },
+    "w_time": {
+     "precision": 0.6875,
+     "recall": 0.9167,
+     "f1": 0.7857,
+     "support": 12
+    },
+    "w_today": {
+     "precision": 0.75,
+     "recall": 0.5,
+     "f1": 0.6,
+     "support": 12
+    },
+    "w_tomorrow": {
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1": 0.0,
+     "support": 12
+    },
+    "w_tuesday": {
+     "precision": 0.75,
+     "recall": 0.25,
+     "f1": 0.375,
+     "support": 12
+    },
+    "w_we": {
+     "precision": 0.5,
+     "recall": 0.4167,
+     "f1": 0.4545,
+     "support": 12
+    },
+    "w_weak": {
+     "precision": 0.8571,
+     "recall": 1.0,
+     "f1": 0.9231,
+     "support": 6
+    },
+    "w_wednesday": {
+     "precision": 0.8571,
+     "recall": 0.5,
+     "f1": 0.6316,
+     "support": 12
+    },
+    "w_week": {
+     "precision": 0.5714,
+     "recall": 0.6667,
+     "f1": 0.6154,
+     "support": 12
+    },
+    "w_year": {
+     "precision": 0.5455,
+     "recall": 0.5,
+     "f1": 0.5217,
+     "support": 12
+    },
+    "w_yesterday": {
+     "precision": 0.75,
+     "recall": 0.75,
+     "f1": 0.75,
+     "support": 12
+    },
+    "w_you": {
+     "precision": 0.625,
+     "recall": 0.8333,
+     "f1": 0.7143,
+     "support": 12
+    },
+    "w_you_plural": {
+     "precision": 0.5882,
+     "recall": 0.8333,
+     "f1": 0.6897,
+     "support": 12
+    },
+    "w_young": {
+     "precision": 0.5455,
+     "recall": 1.0,
+     "f1": 0.7059,
+     "support": 6
+    }
+   },
+   "confusions": [
+    {
+     "true": "w_minute",
+     "predicted": "w_fast",
+     "count": 8
+    },
+    {
+     "true": "w_sunday",
+     "predicted": "<missed>",
+     "count": 7
+    },
+    {
+     "true": "w_night",
+     "predicted": "w_morning",
+     "count": 7
+    },
+    {
+     "true": "w_it",
+     "predicted": "<missed>",
+     "count": 6
+    },
+    {
+     "true": "w_tuesday",
+     "predicted": "w_friday",
+     "count": 6
+    },
+    {
+     "true": "w_today",
+     "predicted": "<missed>",
+     "count": 5
+    },
+    {
+     "true": "w_morning",
+     "predicted": "w_old",
+     "count": 5
+    },
+    {
+     "true": "p_how_are_you",
+     "predicted": "healthy",
+     "count": 4
+    },
+    {
+     "true": "healthy",
+     "predicted": "p_how_are_you",
+     "count": 4
+    },
+    {
+     "true": "w_fast",
+     "predicted": "w_minute",
+     "count": 4
+    },
+    {
+     "true": "w_thursday",
+     "predicted": "w_old",
+     "count": 4
+    },
+    {
+     "true": "w_afternoon",
+     "predicted": "p_good_afternoon",
+     "count": 4
+    },
+    {
+     "true": "w_hour",
+     "predicted": "w_time",
+     "count": 4
+    },
+    {
+     "true": "w_sunday",
+     "predicted": "w_friday",
+     "count": 4
+    },
+    {
+     "true": "w_tomorrow",
+     "predicted": "w_young",
+     "count": 4
+    },
+    {
+     "true": "w_second",
+     "predicted": "w_you_plural",
+     "count": 3
+    },
+    {
+     "true": "good_morning",
+     "predicted": "w_good",
+     "count": 3
+    },
+    {
+     "true": "hello",
+     "predicted": "w_afternoon",
+     "count": 3
+    },
+    {
+     "true": "w_beautiful",
+     "predicted": "w_good",
+     "count": 3
+    },
+    {
+     "true": "w_i",
+     "predicted": "w_you",
+     "count": 3
+    }
+   ],
+   "calibration": [
+    {
+     "bin": "0.0-0.1",
+     "n": 42,
+     "confidence": 0.011,
+     "accuracy": 0.0
+    },
+    {
+     "bin": "0.1-0.2",
+     "n": 64,
+     "confidence": 0.156,
+     "accuracy": 0.281
+    },
+    {
+     "bin": "0.2-0.3",
+     "n": 73,
+     "confidence": 0.246,
+     "accuracy": 0.411
+    },
+    {
+     "bin": "0.3-0.4",
+     "n": 68,
+     "confidence": 0.35,
+     "accuracy": 0.485
+    },
+    {
+     "bin": "0.4-0.5",
+     "n": 72,
+     "confidence": 0.448,
+     "accuracy": 0.569
+    },
+    {
+     "bin": "0.5-0.6",
+     "n": 70,
+     "confidence": 0.548,
+     "accuracy": 0.743
+    },
+    {
+     "bin": "0.6-0.7",
+     "n": 51,
+     "confidence": 0.648,
+     "accuracy": 0.804
+    },
+    {
+     "bin": "0.7-0.8",
+     "n": 47,
+     "confidence": 0.754,
+     "accuracy": 0.851
+    },
+    {
+     "bin": "0.8-0.9",
+     "n": 71,
+     "confidence": 0.844,
+     "accuracy": 0.915
+    },
+    {
+     "bin": "0.9-1.0",
+     "n": 60,
+     "confidence": 0.938,
+     "accuracy": 0.983
+    }
+   ],
+   "ece": 0.1171
+  }
+ },
+ "thresholds": {
+  "reject_prob": 0.14,
+  "reject_novelty": 1.628,
+  "confident_prob": 0.56,
+  "confident_margin": 0.1,
+  "confident_novelty": 1.068,
+  "calibrated": true
+ },
+ "threshold_report": {
+  "calibration_rows": 546,
+  "report_rows": 547,
+  "false_reject_rate": 0.0494,
+  "in_vocab_states": {
+   "uncertain": 167,
+   "uncertain_correct": 88,
+   "confident": 353,
+   "confident_correct": 343,
+   "rejected": 27
+  },
+  "oov_states": {
+   "uncertain": 32,
+   "confident": 29,
+   "rejected": 17
+  },
+  "oov_n": 78,
+  "random_states": {
+   "rejected": 110,
+   "uncertain": 39,
+   "confident": 1
+  },
+  "random_n": 150,
+  "default_thresholds": {
+   "in_vocab": {
+    "uncertain": 105,
+    "uncertain_correct": 62,
+    "confident": 362,
+    "confident_correct": 352,
+    "rejected": 80
+   },
+   "oov": {
+    "confident": 38,
+    "uncertain": 18,
+    "rejected": 22
+   },
+   "random": {
+    "rejected": 129,
+    "uncertain": 16,
+    "confident": 5
+   }
+  }
+ }
+}

@@ -1,0 +1,266 @@
+[
+ {
+  "video": "48. Hello/MVI_0029.MOV",
+  "source_fps": 25.0,
+  "frames_in_video": 139,
+  "python": {
+   "frames": 139,
+   "hand_frames": 139,
+   "both": 128,
+   "only_left": 11,
+   "only_right": 0,
+   "pose_frames": 139,
+   "right_wrist_left_of_left_wrist": 1.0
+  },
+  "browser": {
+   "frames": 139,
+   "hand_frames": 139,
+   "both": 129,
+   "only_left": 10,
+   "only_right": 0,
+   "pose_frames": 139,
+   "right_wrist_left_of_left_wrist": 1.0,
+   "model_ms_per_frame": 2313.2
+  },
+  "landmark_distance": {
+   "l": {
+    "matched_frames": 139,
+    "mean_point_distance": 0.0025,
+    "wrist_height_corr": 0.942
+   },
+   "r": {
+    "matched_frames": 128,
+    "mean_point_distance": 0.0027,
+    "wrist_height_corr": 1.0
+   }
+  },
+  "feature_cosine": 0.9997,
+  "feature_rel_distance": 0.0234,
+  "python_top3": [
+   [
+    "hello",
+    0.545
+   ],
+   [
+    "w_we",
+    0.025
+   ],
+   [
+    "w_they",
+    0.021
+   ]
+  ],
+  "browser_top3": [
+   [
+    "hello",
+    0.517
+   ],
+   [
+    "w_they",
+    0.024
+   ],
+   [
+    "w_we",
+    0.022
+   ]
+  ]
+ },
+ {
+  "video": "41. you/MVI_0015.MOV",
+  "source_fps": 25.0,
+  "frames_in_video": 122,
+  "python": {
+   "frames": 122,
+   "hand_frames": 122,
+   "both": 104,
+   "only_left": 18,
+   "only_right": 0,
+   "pose_frames": 122,
+   "right_wrist_left_of_left_wrist": 1.0
+  },
+  "browser": {
+   "frames": 122,
+   "hand_frames": 122,
+   "both": 105,
+   "only_left": 17,
+   "only_right": 0,
+   "pose_frames": 122,
+   "right_wrist_left_of_left_wrist": 1.0,
+   "model_ms_per_frame": 1167.0
+  },
+  "landmark_distance": {
+   "l": {
+    "matched_frames": 122,
+    "mean_point_distance": 0.0025,
+    "wrist_height_corr": 0.974
+   },
+   "r": {
+    "matched_frames": 104,
+    "mean_point_distance": 0.0033,
+    "wrist_height_corr": 1.0
+   }
+  },
+  "feature_cosine": 0.9995,
+  "feature_rel_distance": 0.0305,
+  "python_top3": [
+   [
+    "w_you",
+    0.286
+   ],
+   [
+    "w_tomorrow",
+    0.033
+   ],
+   [
+    "w_expensive",
+    0.029
+   ]
+  ],
+  "browser_top3": [
+   [
+    "w_you",
+    0.302
+   ],
+   [
+    "w_tomorrow",
+    0.051
+   ],
+   [
+    "w_expensive",
+    0.032
+   ]
+  ]
+ },
+ {
+  "video": "55. Thank you/MVI_0006.MOV",
+  "source_fps": 25.0,
+  "frames_in_video": 129,
+  "python": {
+   "frames": 129,
+   "hand_frames": 124,
+   "both": 116,
+   "only_left": 1,
+   "only_right": 7,
+   "pose_frames": 129,
+   "right_wrist_left_of_left_wrist": 1.0
+  },
+  "browser": {
+   "frames": 129,
+   "hand_frames": 121,
+   "both": 114,
+   "only_left": 0,
+   "only_right": 7,
+   "pose_frames": 129,
+   "right_wrist_left_of_left_wrist": 1.0,
+   "model_ms_per_frame": 589.9
+  },
+  "landmark_distance": {
+   "l": {
+    "matched_frames": 111,
+    "mean_point_distance": 0.0024,
+    "wrist_height_corr": 1.0
+   },
+   "r": {
+    "matched_frames": 121,
+    "mean_point_distance": 0.003,
+    "wrist_height_corr": 1.0
+   }
+  },
+  "feature_cosine": 0.9784,
+  "feature_rel_distance": 0.2069,
+  "python_top3": [
+   [
+    "thank_you",
+    0.596
+   ],
+   [
+    "w_happy",
+    0.1
+   ],
+   [
+    "w_tuesday",
+    0.014
+   ]
+  ],
+  "browser_top3": [
+   [
+    "thank_you",
+    0.623
+   ],
+   [
+    "w_happy",
+    0.147
+   ],
+   [
+    "healthy",
+    0.013
+   ]
+  ]
+ },
+ {
+  "video": "3. happy/MVI_5183.MOV",
+  "source_fps": 25.0,
+  "frames_in_video": 147,
+  "python": {
+   "frames": 147,
+   "hand_frames": 137,
+   "both": 124,
+   "only_left": 1,
+   "only_right": 12,
+   "pose_frames": 147,
+   "right_wrist_left_of_left_wrist": 1.0
+  },
+  "browser": {
+   "frames": 147,
+   "hand_frames": 136,
+   "both": 124,
+   "only_left": 2,
+   "only_right": 10,
+   "pose_frames": 147,
+   "right_wrist_left_of_left_wrist": 1.0,
+   "model_ms_per_frame": 597.6
+  },
+  "landmark_distance": {
+   "l": {
+    "matched_frames": 123,
+    "mean_point_distance": 0.0026,
+    "wrist_height_corr": 1.0
+   },
+   "r": {
+    "matched_frames": 134,
+    "mean_point_distance": 0.0029,
+    "wrist_height_corr": 1.0
+   }
+  },
+  "feature_cosine": 0.9908,
+  "feature_rel_distance": 0.1359,
+  "python_top3": [
+   [
+    "w_happy",
+    0.865
+   ],
+   [
+    "thank_you",
+    0.012
+   ],
+   [
+    "w_sick",
+    0.007
+   ]
+  ],
+  "browser_top3": [
+   [
+    "w_happy",
+    0.837
+   ],
+   [
+    "w_sick",
+    0.009
+   ],
+   [
+    "w_bad",
+    0.008
+   ]
+  ]
+ }
+]
