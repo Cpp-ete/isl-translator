@@ -16,6 +16,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from . import config, demo, llm, reverse
 from . import model as model_mod
 from . import scenarios as scen
+from .features import without_pose
 from .people import AGE_BANDS, CONSENT_TEXT, CONSENT_VERSION, HANDS, SIGNER_RE, People
 from .security import (
     COOKIE,
@@ -286,7 +287,11 @@ class TrainingManager:
         t0 = time.time()
         try:
             samples = [(label, frames, signer) for label, _sid, frames, signer in self.store.iter_samples_meta()]
-            mdl, report = model_mod.train(samples, augment=augment, mirror=mirror, progress=self._progress)
+            kinds = {v["id"]: v.get("kind", "word") for v in self.store.vocab()}
+            samples = model_mod.training_view(samples, kinds)          # match what the live app sends
+            mdl, report = model_mod.train(samples, augment=augment, mirror=mirror, progress=self._progress,
+                                          meta={"train_view": config.TRAIN_VIEW,
+                                                "spell_without_pose": config.SPELL_WITHOUT_POSE})
             mdl.save(self.path)
             self.model = mdl
             self.state["report"] = report
@@ -630,7 +635,10 @@ def create_app(data_dir: Path | None = None, access_codes: list[str] | None = No
         if body.mode != "all":
             spell = body.mode == "spell"
             allow = lambda sid: (vocab.get(sid, {}).get("kind") in SPELL_KINDS) == spell
-        preds = trainer.model.predict(wire(body.frames), max(body.top_k, 2), allow)
+        frames = wire(body.frames)
+        if body.mode == "spell" and trainer.model.meta.get("spell_without_pose"):
+            frames = without_pose(frames)              # letters/digits were learned without the body pose
+        preds = trainer.model.predict(frames, max(body.top_k, 2), allow)
         out = []
         for p in preds:
             v = vocab.get(p["id"])

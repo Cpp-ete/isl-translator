@@ -210,11 +210,37 @@ def calibrate(rows: list[dict]) -> dict:
 
 
 # ---- the evaluation ------------------------------------------------------------------------------------------
-def predict_rows(mdl, items, labels_known=True) -> list[dict]:
+SPELL_KINDS = ("letter", "digit")
+
+
+def mode_filter(kinds: dict[str, str], kind: str):
+    """What the app's mode allows for an input of this kind: words mode -> word/phrase signs, fingerspell mode ->
+    letters/digits (the /api/predict "mode")."""
+    spell = kind in SPELL_KINDS
+    return lambda sid: (kinds.get(sid, "word") in SPELL_KINDS) == spell
+
+
+def live_input(s: dict) -> list[dict] | None:
+    """What the live app sends for this clip: the browser segmenter's cut for word/phrase signs (None: nothing is
+    sent), the frames without the body pose for letters/digits when the model learns them that way."""
+    from backend.features import without_pose
+    from backend.segment import live_cut
+    if s.get("kind") in SPELL_KINDS:
+        return without_pose(s["frames"]) if config.SPELL_WITHOUT_POSE else s["frames"]
+    return live_cut(s["frames"])
+
+
+def predict_rows(mdl, items, labels_known=True, kinds: dict[str, str] | None = None) -> list[dict]:
     rows = []
     for it in items:
+        if it.get("frames") is None:                             # live mode: the app would send nothing
+            if labels_known:
+                rows.append({"pred": ["<missed>"], "probs": [0.0], "novelty": None, "missed": True,
+                             "split": it.get("split", "sample"), "true": it["label"]})
+            continue
+        allow = mode_filter(kinds, it.get("kind", "word")) if kinds else None
         try:
-            preds = mdl.predict(it["frames"], top_k=5)
+            preds = mdl.predict(it["frames"], top_k=5, allow=allow)
         except ValueError:
             continue                                             # no hands: the app would never send this
         r = {"pred": [p["id"] for p in preds], "probs": [p["prob"] for p in preds], "novelty": preds[0].get("novelty"),
@@ -226,31 +252,43 @@ def predict_rows(mdl, items, labels_known=True) -> list[dict]:
 
 
 def evaluate(samples: list[dict], k: int = 5, augment: int = 6, model_name: str = "svm", seed: int = config.RANDOM_SEED,
-             oov: list[str] | None = None, n_random: int = 150, log=print) -> dict:
+             oov: list[str] | None = None, n_random: int = 150, log=print, live: bool = False) -> dict:
+    """live=True evaluates the app as used: training clips prepared like the app's trainer
+    (model.training_view), test inputs as the live app sends them (live_input), and each input compared only
+    with the signs its mode allows (words vs fingerspelling)."""
     samples, split, oov, fold = prepare(samples, k, seed, oov)
+    kinds = {s["label"]: s.get("kind", "word") for s in samples} if live else None
+    view = (lambda s: {**s, "frames": live_input(s)}) if live else (lambda s: s)
     rng = np.random.default_rng(seed)
     noise = random_motions(samples, n_random, rng)
     rows, oov_rows, rnd_rows = [], [], []
     times = []
     for f in range(k):
         train = [(s["label"], s["frames"]) for s, fi in zip(samples, fold) if fi != f and s["label"] not in oov]
-        test = [s for s, fi in zip(samples, fold) if fi == f]
+        if live:
+            train = model_mod.training_view(train, kinds)
+        test = [view(s) for s, fi in zip(samples, fold) if fi == f]
         t0 = time.time()
         mdl, _ = model_mod.train(train, augment=augment, seed=seed + f, model_name=model_name)
         times.append(time.time() - t0)
-        rows += predict_rows(mdl, [s for s in test if s["label"] not in oov])
-        oov_rows += predict_rows(mdl, [s for s in test if s["label"] in oov], labels_known=False)
-        rnd_rows += predict_rows(mdl, [{"frames": x} for x in noise[f::k]], labels_known=False)
+        rows += predict_rows(mdl, [s for s in test if s["label"] not in oov], kinds=kinds)
+        oov_rows += predict_rows(mdl, [s for s in test if s["label"] in oov], labels_known=False, kinds=kinds)
+        rnd_rows += predict_rows(mdl, [{"frames": x, "kind": "word"} for x in noise[f::k]], labels_known=False,
+                                 kinds=kinds)
         log(f"fold {f + 1}/{k}: trained on {len(train)} clips in {times[-1]:.0f}s, tested {len(test)}")
         del mdl
     labels = sorted({s["label"] for s in samples if s["label"] not in oov})
     # calibrate on a random half of the held-out predictions, report on the other half
-    idx = np.random.default_rng(seed).permutation(len(rows))
-    cal = [rows[i] for i in idx[: len(rows) // 2]]
-    rep = [rows[i] for i in idx[len(rows) // 2:]]
+    sent = [r for r in rows if not r.get("missed")]            # cut-offs only apply to what the app sends
+    idx = np.random.default_rng(seed).permutation(len(sent))
+    cal = [sent[i] for i in idx[: len(sent) // 2]]
+    rep = [sent[i] for i in idx[len(sent) // 2:]]
     th = calibrate(cal)
     res = {
         "date": date.today().isoformat(), "split": split, "folds": k, "augment": augment, "model": model_name, "seed": seed,
+        "live": live, "train_view": config.TRAIN_VIEW if live else "full", "feature_set": config.FEATURE_SET,
+        "spell_without_pose": bool(live and config.SPELL_WITHOUT_POSE),
+        "missed_by_segmenter": sum(1 for r in rows if r.get("missed")),
         "n_samples": len(samples), "n_signs": len(labels), "oov_signs": oov,
         "groups": {sp: len({s["group"] for s in samples if s["split"] == sp and s.get("group")}) for sp in ("signer", "session")},
         "samples_by_split": dict(Counter(s["split"] for s in samples if s["label"] not in oov)),
@@ -422,6 +460,8 @@ def main() -> int:
     ap.add_argument("--minutes", type=float, default=20, help="--compare: time budget; no new fold starts after it")
     ap.add_argument("--random", type=int, default=150, help="random hand-motion inputs for the rejection test")
     ap.add_argument("--no-oov", action="store_true", help="train on every sign (no out-of-vocabulary set)")
+    ap.add_argument("--live", action="store_true", help="evaluate as the app is used: train like the app's trainer "
+                    "(ISL_TRAIN_VIEW, ISL_SPELL_WITHOUT_POSE), test on what the live app sends, mode-aware")
     ap.add_argument("--apply", action="store_true", help="save the calibrated thresholds for the app (data/models/thresholds.json)")
     ap.add_argument("--report", type=Path, default=ROOT / "EVAL_REPORT.md")
     ap.add_argument("--out-json", type=Path, default=ROOT / "reports" / "eval.json")
@@ -456,7 +496,7 @@ def main() -> int:
                   f"({b['train_seconds_per_fold']} s/fold, {c['folds_run']}/{c['folds_total']} folds)")
         print(f"Wrote {out}; the next run without --compare adds it to EVAL_REPORT.md")
         return 0
-    res = evaluate(samples, a.folds, a.augment, a.model, oov=[] if a.no_oov else None, n_random=a.random)
+    res = evaluate(samples, a.folds, a.augment, a.model, oov=[] if a.no_oov else None, n_random=a.random, live=a.live)
     a.out_json.parent.mkdir(parents=True, exist_ok=True)
     a.out_json.write_text(json.dumps(res, indent=1), encoding="utf-8")
     if not a.fixture:

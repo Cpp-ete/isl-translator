@@ -179,15 +179,52 @@ def canonicalize(arrays: Arrays) -> Arrays:
     return mirror_arrays(arrays) if dominant_side(arrays) == "l" else arrays
 
 
-def sequence_to_vector(arrays: Arrays, steps: int | None = None) -> np.ndarray:
+HAND_BLOCK = 21 * 3 + 2 + 2 + 1      # shape, wrist vs shoulders, wrist vs nose, presence (per hand, per step)
+FEATURE_SETS = ("v1", "v2")
+EXTRA_V2 = 2 + 2 + 3                  # wrist velocity of each hand, right-left wrist vector + both-hands flag
+
+
+def vector_length(feature_set: str | None = None, steps: int | None = None) -> int:
+    """Length of the flat feature vector for a feature set (v1: 24 x 136 = 3,264; v2: 24 x 143 = 3,432)."""
+    per_step = 2 * HAND_BLOCK + (EXTRA_V2 if (feature_set or config.FEATURE_SET) == "v2" else 0)
+    return (steps or config.RESAMPLE_STEPS) * per_step
+
+
+def motion_and_relation(seq: np.ndarray) -> np.ndarray:
+    """v2 extras per resampled step: wrist velocity of each hand (body units per step) and the
+    right-minus-left wrist vector with a both-hands flag. Zero where a hand is absent."""
+    blocks = []
+    pos, pres = [], []
+    for h in range(2):
+        b = seq[:, h * HAND_BLOCK:(h + 1) * HAND_BLOCK]
+        p, ok = b[:, 63:65], b[:, -1:]
+        vel = np.diff(p, axis=0, prepend=p[:1]) * ok * np.vstack([ok[:1], ok[:-1]])  # both ends of the step seen
+        blocks.append(vel)
+        pos.append(p); pres.append(ok)
+    both = pres[0] * pres[1]
+    blocks += [(pos[1] - pos[0]) * both, both]
+    return np.concatenate(blocks, axis=1).astype(np.float32)
+
+
+def sequence_to_vector(arrays: Arrays, steps: int | None = None, feature_set: str | None = None) -> np.ndarray:
     """Full pipeline from raw arrays to a flat feature vector."""
     steps = steps or config.RESAMPLE_STEPS
+    feature_set = feature_set or config.FEATURE_SET
+    if feature_set not in FEATURE_SETS:
+        raise ValueError(f"unknown feature set {feature_set!r}")
     trimmed = trim(*arrays)
     if config.CANONICAL_HANDEDNESS:
         trimmed = canonicalize(trimmed)
     seq = resample(frame_features(trimmed), steps)
+    if feature_set == "v2":
+        seq = np.concatenate([seq, motion_and_relation(seq)], axis=1)
     return seq.reshape(-1)
 
 
-def frames_to_vector(frames: list[dict]) -> np.ndarray:
-    return sequence_to_vector(parse_frames(frames))
+def frames_to_vector(frames: list[dict], feature_set: str | None = None) -> np.ndarray:
+    return sequence_to_vector(parse_frames(frames), feature_set=feature_set)
+
+
+def without_pose(frames: list[dict]) -> list[dict]:
+    """The same frames with the body pose removed (hand-centred normalisation, as for photos without a body)."""
+    return [{k: v for k, v in f.items() if k != "p"} for f in frames]

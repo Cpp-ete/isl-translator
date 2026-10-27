@@ -36,6 +36,16 @@ AUTH_LOCK_SECONDS = _int("ISL_AUTH_LOCK_SECONDS", 300)
 
 # Sequence handling
 RESAMPLE_STEPS = 24          # every sign is resampled to this many time steps
+# Feature set: "v1" = hand shape + wrist position relative to shoulders and nose (release 2.0/2.1);
+# "v2" (default since 2.2) adds wrist velocity and the hand-to-hand vector.
+# The model file records the set it was trained with; inference always uses that one.
+FEATURE_SET = _env("ISL_FEATURE_SET", "v2")
+# What word/phrase training clips look like (live-recognition audit, reports/audit/AUDIT.md):
+#   "full" = whole recorded clip (release 2.1), "live" = only the frames the browser segmenter would send,
+#   "both" = each clip twice, whole and live cut.
+TRAIN_VIEW = _env("ISL_TRAIN_VIEW", "both")
+# Letters/digits: train and recognise them without the body pose (most letter photos have no body).
+SPELL_WITHOUT_POSE = _env("ISL_SPELL_WITHOUT_POSE", "1") == "1"
 MAX_FRAMES = 400             # reject absurdly long uploads
 MIN_PRESENT_FRAMES = 4       # need at least this many frames with a hand visible
 
@@ -47,7 +57,7 @@ RANDOM_SEED = 7
 USE_CNN = _env("ISL_USE_CNN", "1") != "0"
 CNN_EPOCHS = _int("ISL_CNN_EPOCHS", 25)
 
-VERSION = "2.1.0"
+VERSION = "2.2.0"
 MODEL_FILES = ("hand_landmarker.task", "pose_landmarker_lite.task", "face_landmarker.task")
 
 # Treat left-dominant signing as its mirror image (left-handed signers).

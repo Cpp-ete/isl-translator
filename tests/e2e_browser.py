@@ -154,6 +154,14 @@ def main():
             acc = hits / len(order)
             check("UI-level recognition accuracy >= 90% on fresh signings", acc >= 0.9, f"{hits}/{len(order)}")
 
+            # recognition debug view: what the model was given and why it decided
+            page.evaluate("islApp.state.settings.debug = true")
+            sign(words[0])
+            dbg = page.locator("#lastResult .debugline").inner_text() if page.locator("#lastResult .debugline").count() else ""
+            check("debug view shows frames, hands, novelty and margin",
+                  "frames sent" in dbg and "novelty" in dbg and "margin" in dbg and "mode words" in dbg, dbg[:120])
+            page.evaluate("islApp.state.settings.debug = false")
+
             # hands that never raise produce nothing
             page.evaluate("islApp.state.tokens = []")
             page.evaluate("f => islApp.feed(f)", [{"l": None, "r": None, "p": None}] * 40)

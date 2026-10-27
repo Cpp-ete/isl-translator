@@ -10,7 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import import_videos as iv  # noqa: E402
-from backend.features import frames_to_vector  # noqa: E402
+from backend.features import frames_to_vector, vector_length  # noqa: E402
 from backend.store import Store  # noqa: E402
 from synthetic import make_sample, make_sign_specs  # noqa: E402
 
@@ -87,7 +87,7 @@ def test_import_flow(tmp_path):
     assert counts[v["Loud"]["id"]] == 3
     # imported samples go through the same feature pipeline as live ones
     _, _, frames = next(store.iter_samples())
-    assert frames_to_vector(frames).shape[0] == 3264
+    assert frames_to_vector(frames).shape[0] == vector_length()
 
 
 class FakeImageExtractor:
@@ -117,7 +117,7 @@ def test_import_letter_and_digit_photos(tmp_path):
     assert v["3"]["kind"] == "digit" and store.counts()["3"] == 3          # merged into the built-in digit
     assert store.counts()["letter_z"] == 3
     _, _, frames = next(store.iter_samples())
-    assert frames_to_vector(frames).shape[0] == 3264
+    assert frames_to_vector(frames).shape[0] == vector_length()
 
 
 def test_import_folder_api(tmp_path):

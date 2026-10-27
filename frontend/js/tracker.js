@@ -52,7 +52,7 @@ async function createWithFallback(factory, url) {
 }
 
 export class Tracker {
-  constructor(video, canvas, { onFrame, onStatus, getRaiseLine, showSkeleton, getUseFace }) {
+  constructor(video, canvas, { onFrame, onStatus, getRaiseLine, showSkeleton, getUseFace, getDebug }) {
     this.video = video;
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d');
@@ -60,6 +60,7 @@ export class Tracker {
     this.onStatus = onStatus || (() => {});
     this.getRaiseLine = getRaiseLine || (() => 0.6);
     this.showSkeleton = showSkeleton || (() => true);
+    this.getDebug = getDebug || (() => false);
     this.hand = null;
     this.pose = null;
     this.face = null;
@@ -242,7 +243,10 @@ export class Tracker {
     const wrists = pl ? { l: [pl[15].x * aspect, pl[15].y], r: [pl[16].x * aspect, pl[16].y] } : null;
     const got = assignHands(hands, wrists);
     out.l = got.l; out.r = got.r;
-    for (const h of hands) if (h.flat === out.l || h.flat === out.r) out.draw.hands.push(h.lm);
+    for (const h of hands) {
+      if (h.flat === out.l) out.draw.hands.push({ lm: h.lm, side: 'L' });
+      else if (h.flat === out.r) out.draw.hands.push({ lm: h.lm, side: 'R' });
+    }
 
     if (pr && pr.landmarks && pr.landmarks[0]) {
       const lm = pr.landmarks[0];
@@ -260,12 +264,19 @@ export class Tracker {
     ctx.lineWidth = 3;
     ctx.strokeStyle = frame.raised ? '#34d399' : '#94a3b8';
     ctx.fillStyle = frame.raised ? '#10b981' : '#64748b';
-    for (const lm of frame.draw.hands) {
+    for (const { lm, side } of frame.draw.hands) {
       for (const c of HandLandmarker.HAND_CONNECTIONS) {
         const a = lm[c.start], b = lm[c.end];
         ctx.beginPath(); ctx.moveTo(a.x * W, a.y * H); ctx.lineTo(b.x * W, b.y * H); ctx.stroke();
       }
       for (const p of lm) { ctx.beginPath(); ctx.arc(p.x * W, p.y * H, 3.5, 0, 6.3); ctx.fill(); }
+      if (this.getDebug()) {
+        // debug view: which of the signer's hands this is (the preview is mirrored with CSS, so flip the text back)
+        ctx.save(); ctx.translate(lm[0].x * W, lm[0].y * H + 26); ctx.scale(-1, 1);
+        ctx.font = 'bold 22px system-ui'; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = '#0b1220';
+        ctx.strokeText(side, 0, 0); ctx.fillStyle = side === 'L' ? '#fbbf24' : '#60a5fa'; ctx.fillText(side, 0, 0);
+        ctx.restore(); ctx.fillStyle = frame.raised ? '#10b981' : '#64748b'; ctx.lineWidth = 3;
+      }
     }
     const ps = frame.draw.pose;
     if (ps) {

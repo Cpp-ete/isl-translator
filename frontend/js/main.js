@@ -24,7 +24,7 @@ const state = {
   settings: {
     threshold: 0.6, reject: 0.3, margin: 0.10, novel: 2.5, novelConf: 1.5,   // confidence cut-offs (calibrated values replace these)
     gapMs: 2500, stillMs: 900, raiseLine: 0.6, speak: false, speakUncertain: false, failLog: false,
-    skeleton: true, spell: false, useAI: false, face: false,
+    skeleton: true, spell: false, useAI: false, face: false, debug: false,
   },
   rec: null,                 // {label, target, saved, armed}
   lastSaved: null,
@@ -227,14 +227,25 @@ async function applyFix(learn) {
   renderTokens(); refreshPreview(); scheduleFinish();
 }
 
-function renderPreds(preds, st) {
+// Debug view: what the model was given and why it decided (hands per frame, novelty, margin).
+function debugLine(frames, preds, st) {
+  if (!state.settings.debug || !frames) return '';
+  const n = frames.length, l = frames.filter((f) => f.l).length, r = frames.filter((f) => f.r).length;
+  const pose = frames.filter((f) => f.p).length;
+  const top = preds[0] || {}, margin = (top.prob ?? 0) - (preds[1]?.prob ?? 0);
+  return `<div class="small muted debugline">Debug: ${n} frames sent - left hand in ${l}, right hand in ${r}, body in ${pose}`
+    + ` - novelty ${top.novelty ?? 'n/a'} - margin ${Math.round(margin * 100)}% - state ${st}`
+    + ` - mode ${state.settings.spell ? 'fingerspell' : 'words'}</div>`;
+}
+
+function renderPreds(preds, st, frames = null) {
   const cls0 = { confident: 'ok', uncertain: 'warn', rejected: 'bad' }[st] || '';
   $('lastResult').innerHTML = `<div class="small">Result: <span class="state ${st}">${STATE_TEXT[st] || st}</span></div><div class="preds">${preds.map((p, i) => {
     const cls = i === 0 ? cls0 : '';
     return `<div class="pred"><span>${esc(p.label)}</span>
       <div class="bar"><div class="barfill ${cls}" style="width:${Math.round(p.prob * 100)}%"></div></div>
       <span>${Math.round(p.prob * 100)}%</span></div>`;
-  }).join('')}</div>`;
+  }).join('')}</div>${debugLine(frames, preds, st)}`;
 }
 
 function scheduleFinish() {
@@ -296,7 +307,7 @@ function recognize(frames, nm = null, { letterOnly = false } = {}) {
       const top = predictions[0];
       const second = predictions[1];
       const st = stateOf(letterOnly ? predictions.map((p, i) => (i ? p : { ...p, novelty: null })) : predictions, thresholds());
-      renderPreds(predictions, st);
+      renderPreds(predictions, st, frames);
       renderNm(nm);
       if (st === 'rejected') {
         toast(`Not understood (closest: "${top.label}", ${Math.round(top.prob * 100)}%). Please repeat it, or fingerspell it if it is not in the Vocabulary list.`, 'warn');
@@ -709,6 +720,7 @@ async function startCamera() {
       getRaiseLine: () => state.settings.raiseLine,
       getUseFace: () => state.settings.face,
       showSkeleton: () => state.settings.skeleton,
+      getDebug: () => state.settings.debug,
     });
     await state.tracker.init();
     }
@@ -905,6 +917,7 @@ function bindUi() {
     }
   });
   $('setSkeleton').addEventListener('change', (e) => { state.settings.skeleton = e.target.checked; });
+  $('setDebug').addEventListener('change', (e) => { state.settings.debug = e.target.checked; });
 
   $('signList').addEventListener('click', async (e) => {
     const btn = e.target.closest('button[data-act]');

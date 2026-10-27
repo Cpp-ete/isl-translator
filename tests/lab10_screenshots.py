@@ -18,7 +18,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / "docs" / "lab10" / "screenshots"
+OUT = Path(os.environ.get("ISL_SCREENSHOT_DIR") or ROOT / "docs" / "lab10" / "screenshots")
 SAMPLES = ROOT / "data" / "samples"
 
 

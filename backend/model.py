@@ -7,6 +7,7 @@ model selection so that a few dozen recordings per sign are enough.
 """
 from __future__ import annotations
 
+import gc
 import time
 from collections import Counter
 from collections.abc import Callable
@@ -17,7 +18,7 @@ import joblib
 import numpy as np
 from sklearn.decomposition import PCA
 from sklearn.linear_model import LogisticRegression
-from sklearn.model_selection import StratifiedKFold
+from sklearn.model_selection import StratifiedGroupKFold
 from sklearn.neural_network import MLPClassifier
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
@@ -47,6 +48,37 @@ def confidence_state(preds: list[dict], th: dict) -> str:
     if p >= th["confident_prob"] and margin >= th["confident_margin"] and (nov is None or nov <= th["confident_novelty"]):
         return "confident"
     return "uncertain"
+
+
+SPELL_KINDS = ("letter", "digit")
+
+
+def training_view(samples: list[tuple], kinds: dict[str, str], view: str | None = None,
+                  spell_without_pose: bool | None = None) -> list[tuple]:
+    """Make training clips look like what the live app sends (see config.TRAIN_VIEW / SPELL_WITHOUT_POSE).
+    samples: (label, frames[, signer]) tuples; kinds: sign id -> kind. Word/phrase clips are cut with the
+    browser segmenter's Python port; letter/digit clips lose the body pose when spell_without_pose is set.
+    Every output is (label, frames, signer, origin): origin = index of the recording it came from, so the
+    trainer's cross-validation keeps a clip's whole and cut versions in the same fold."""
+    from .features import without_pose
+    from .segment import live_cut
+
+    view = view or config.TRAIN_VIEW
+    spell_without_pose = config.SPELL_WITHOUT_POSE if spell_without_pose is None else spell_without_pose
+    out = []
+    for origin, item in enumerate(samples):
+        label, frames = item[0], item[1]
+        rest = (item[2] if len(item) > 2 else None, origin)
+        kind = kinds.get(label, "word")
+        if kind in SPELL_KINDS:
+            out.append((label, without_pose(frames) if spell_without_pose else frames) + rest)
+            continue
+        cut = live_cut(frames) if view in ("live", "both") else None
+        if view in ("full", "both") or cut is None:
+            out.append((label, frames) + rest)
+        if cut is not None:
+            out.append((label, cut) + rest)
+    return out
 
 
 def _candidates(n_train: int, big: bool = False, want: str | None = None) -> dict[str, Pipeline]:
@@ -97,7 +129,7 @@ class SignModel:
     def predict(self, frames: list[dict], top_k: int = 3, allow: Callable[[str], bool] | None = None) -> list[dict]:
         """Top-k signs, best first. ``allow`` restricts the answer to some signs (e.g. words only, so a moving
         word sign is never read as a still fingerspelled letter); the kept probabilities are renormalised."""
-        vec = frames_to_vector(frames)[None, :]
+        vec = frames_to_vector(frames, self.feature_set)[None, :]
         proba = self.pipeline.predict_proba(vec)[0]
         classes = self.pipeline.classes_
         if allow is not None:
@@ -113,6 +145,11 @@ class SignModel:
             out[0]["novelty"] = round(nov, 3)
         return out
 
+    @property
+    def feature_set(self) -> str:
+        """Feature set the model was trained with (models from before the option existed: v1)."""
+        return self.meta.get("feature_set", "v1")
+
     def save(self, path: Path) -> None:
         joblib.dump({"pipeline": self.pipeline, "labels": self.labels, "meta": self.meta,
                      "ref": self.ref, "ref_y": self.ref_y, "thresh": self.thresh}, path)
@@ -123,13 +160,18 @@ class SignModel:
         return SignModel(d["pipeline"], d["labels"], d["meta"], d.get("ref"), d.get("ref_y"), d.get("thresh"))
 
 
-def _novelty_reference(final: Pipeline, x_clean: np.ndarray, y: np.ndarray, n_classes: int):
-    """Per-class distance scale from leave-one-out nearest neighbours among the real samples."""
+def _novelty_reference(final: Pipeline, x_clean: np.ndarray, y: np.ndarray, n_classes: int,
+                       origin: np.ndarray | None = None):
+    """Per-class distance scale from leave-one-recording-out nearest neighbours among the real samples.
+    Versions of the same recording (whole clip + live cut, same ``origin``) are not each other's neighbour:
+    they are near-identical, and counting them would shrink the scale and make every new signing look novel."""
     z = final[:-1].transform(x_clean)
     sq = (z.astype(np.float64) ** 2).sum(1)          # pairwise distances via the Gram matrix: N x N memory only
     d = np.sqrt(np.maximum(sq[:, None] + sq[None, :] - 2.0 * (z @ z.T), 0.0))
     np.fill_diagonal(d, np.inf)
-    nn = np.array([d[i, y == y[i]].min() if (y == y[i]).sum() > 1 else np.inf for i in range(len(y))])
+    if origin is not None:
+        d[origin[:, None] == origin[None, :]] = np.inf
+    nn = np.array([d[i, y == y[i]].min() for i in range(len(y))])
     finite = nn[np.isfinite(nn)]
     glob = float(np.median(finite)) if len(finite) else 1.0
     thresh = np.full(n_classes, glob)
@@ -140,9 +182,9 @@ def _novelty_reference(final: Pipeline, x_clean: np.ndarray, y: np.ndarray, n_cl
     return z, y.copy(), thresh
 
 
-def _feature_or_none(arrays) -> np.ndarray | None:
+def _feature_or_none(arrays, feature_set: str) -> np.ndarray | None:
     try:
-        return sequence_to_vector(arrays)
+        return sequence_to_vector(arrays, feature_set=feature_set)
     except ValueError:
         return None
 
@@ -154,23 +196,30 @@ def train(
     seed: int = config.RANDOM_SEED,
     progress: Progress | None = None,
     model_name: str | None = None,
+    feature_set: str | None = None,
+    meta: dict | None = None,
 ) -> tuple[SignModel, dict]:
-    """samples: list of (sign_id, frames) or (sign_id, frames, signer). Returns (model, evaluation report).
+    """samples: list of (sign_id, frames), (sign_id, frames, signer) or (sign_id, frames, signer, origin).
+    Clips with the same origin (versions of one recording, see training_view) stay in one cross-validation fold.
+    Returns (model, evaluation report).
     model_name ("svm", "logreg", "mlp") skips the cross-validated model selection (used by scripts/evaluate.py,
     which does its own held-out evaluation)."""
     t0 = time.time()
+    feature_set = feature_set or config.FEATURE_SET
     say = progress or (lambda msg, frac: None)
     rng = np.random.default_rng(seed)
 
     say("Preparing samples", 0.02)
     parsed: list[tuple[str, tuple]] = []
     who: list[str | None] = []
+    origin: list[int] = []
     unusable = 0
-    for item in samples:
+    for n_item, item in enumerate(samples):
         label, frames = item[0], item[1]
         try:
             parsed.append((label, trim(*parse_frames(frames))))
             who.append(item[2] if len(item) > 2 else None)
+            origin.append(item[3] if len(item) > 3 else -1 - n_item)        # no origin: every clip on its own
         except ValueError:
             unusable += 1
 
@@ -186,14 +235,20 @@ def train(
     if len(keep) > 150 and augment > 6:   # keep training time reasonable for very large vocabularies
         augment = 6
     who = [w for (l, _), w in zip(parsed, who) if l in keep]
+    origin = [o for (l, _), o in zip(parsed, origin) if l in keep]
     parsed = [(l, a) for l, a in parsed if l in keep]
     idx_of = {l: i for i, l in enumerate(keep)}
     y = np.array([idx_of[l] for l, _ in parsed])
+    # one clip per recording is scored in the report: its last version (the live cut, if training_view made one),
+    # so a recording used twice (whole + cut) is neither counted nor scored twice
+    last_of = {o: n for n, o in enumerate(origin)}
+    primary = np.zeros(len(y), dtype=bool)
+    primary[list(last_of.values())] = True
 
     say("Extracting features", 0.06)
     clean: list[np.ndarray] = []
     for _, arr in parsed:
-        clean.append(sequence_to_vector(arr))
+        clean.append(sequence_to_vector(arr, feature_set=feature_set))
     x_clean = np.stack(clean)
 
     say("Augmenting data", 0.12)
@@ -203,7 +258,7 @@ def train(
         tries = 0
         while len(vecs) < augment and tries < augment * 3:
             tries += 1
-            v = _feature_or_none(augment_sequence(arr, rng, mirror=mirror))
+            v = _feature_or_none(augment_sequence(arr, rng, mirror=mirror), feature_set)
             if v is not None:
                 vecs.append(v)
         aug_x.append(vecs)
@@ -226,18 +281,21 @@ def train(
     cv_scores: dict[str, list[float]] = {}
     oof: dict[str, np.ndarray] = {}
     if k >= 2:
-        skf = StratifiedKFold(n_splits=k, shuffle=True, random_state=seed)
+        skf = StratifiedGroupKFold(n_splits=k, shuffle=True, random_state=seed)
         names = list(_candidates(10, big).keys())
         oof = {n: np.full(len(y), -1) for n in names}
         cv_scores = {n: [] for n in names}
-        for f, (tr, va) in enumerate(skf.split(x_clean, y)):
+        for f, (tr, va) in enumerate(skf.split(x_clean, y, groups=origin)):
             xtr, ytr = train_matrix(tr)
             for name, pipe in _candidates(len(xtr), big).items():
                 say(f"Cross-validation fold {f + 1}/{k}: {name}", 0.30 + 0.55 * (f / k))
                 pipe.fit(xtr, ytr)
                 pred = pipe.predict(x_clean[va])
                 oof[name][va] = pred
-                cv_scores[name].append(float((pred == y[va]).mean()))
+                pv = primary[va]
+                cv_scores[name].append(float((pred[pv] == y[va][pv]).mean()))
+        del xtr, ytr, pipe                      # free the last fold's training matrix before the final fit
+        gc.collect()
         mean_scores = {n: float(np.mean(s)) for n, s in cv_scores.items()}
         best = max(mean_scores, key=lambda n: (mean_scores[n], n == "svm"))
     else:
@@ -273,8 +331,10 @@ def train(
     # ---- report ------------------------------------------------------------
     report: dict = {
         "model": best,
+        "feature_set": feature_set,
         "labels": keep,
-        "n_real_samples": len(y),
+        "n_real_samples": int(primary.sum()),            # recordings
+        "n_training_clips": len(y),                       # recordings + their live cuts
         "n_training_vectors": len(yall),
         "augment_per_sample": augment,
         "augment_requested": requested_augment,
@@ -291,7 +351,8 @@ def train(
         "seconds": None,
     }
     if k >= 2:
-        pred = oof[best]
+        pred, y_rep = oof[best][primary], y[primary]
+        y, y_all = y_rep, y                                # metrics below: one clip per recording
         for l, i in idx_of.items():
             m = y == i
             report["per_sign_accuracy"][l] = float((pred[m] == i).mean()) if m.any() else None
@@ -310,11 +371,13 @@ def train(
         report["confusions"] = [
             {"true": t, "predicted": p, "count": c} for (t, p), c in conf.most_common(8)
         ]
+        y = y_all
     report["seconds"] = round(time.time() - t0, 1)
 
     ref = ref_y = thresh = None
     if len(y) <= 6000:
-        ref, ref_y, thresh = _novelty_reference(final, x_clean, y, len(keep))
-    model = SignModel(final, keep, {"report": report, "trained_at": time.time()}, ref, ref_y, thresh)
+        ref, ref_y, thresh = _novelty_reference(final, x_clean, y, len(keep), np.array(origin))
+    model = SignModel(final, keep, {"report": report, "trained_at": time.time(), "feature_set": feature_set,
+                                    **(meta or {})}, ref, ref_y, thresh)
     say("Done", 1.0)
     return model, report

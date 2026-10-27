@@ -14,7 +14,7 @@ from fastapi.testclient import TestClient  # noqa: E402
 
 from backend import config  # noqa: E402
 from backend.app import create_app  # noqa: E402
-from backend.features import frames_to_vector, parse_frames  # noqa: E402
+from backend.features import frames_to_vector, parse_frames, vector_length  # noqa: E402
 from backend.translator import assemble  # noqa: E402
 from synthetic import make_sample, make_sign_specs  # noqa: E402
 
@@ -26,7 +26,7 @@ def test_feature_vector_shape_and_idle_trimming():
     pad = [{"l": None, "r": None, "p": a[0]["p"]}] * 15
     v1 = frames_to_vector(a)
     v2 = frames_to_vector(pad + a + pad)
-    assert v1.shape == v2.shape == (config.RESAMPLE_STEPS * 136,)
+    assert v1.shape == v2.shape == (vector_length(),)
     assert np.allclose(v1, v2, atol=1e-5), "idle frames must not change the features"
 
 
