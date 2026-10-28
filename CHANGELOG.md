@@ -11,6 +11,8 @@
   confident answers right 98.0% -> 93.7%; never-trained signs shown confident 34/78 -> 39/78.
 - Not improved: Sunday, Second, Tomorrow, Tuesday (INCLUDE has only 2-3 more clips of each; record them in the
   app). Good vs Good morning / Good evening stays ambiguous: the phrases begin with the sign GOOD.
+- Fix (grammar): GOOD followed by MORNING / AFTERNOON / EVENING / NIGHT - how the greeting is often signed, and
+  how the segmenter can cut it - gave "Morning, good."; it is now "Good morning." (test_grammar.py).
 
 ## 2.2.0 - 2026-10-27: live-recognition audit
 - Fix (main cause of poor live recognition): word signs were trained on whole recordings, but the live app sends

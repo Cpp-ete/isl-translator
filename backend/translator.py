@@ -28,6 +28,8 @@ OPENERS = {"please": "Please", "sorry": "Sorry,", "thanks": "Thanks,", "thank yo
            "hello": "Hello,", "hi": "Hi,"}
 # greeting signs that are a whole utterance on their own
 GREETING_PHRASES = {"pleased": "Pleased to meet you."}
+# GOOD + a time of day is the greeting ("GOOD MORNING" -> "Good morning."), not "Morning, good."
+DAY_PARTS = {"morning", "afternoon", "evening", "night"}
 ADJ_WORDS = {"alright", "fine", "okay"}          # signed as greetings, used like adjectives ("YOU ALRIGHT?")
 # nouns used without an article ("Mother is a doctor.", "I go to school.")
 KIN = {"mother", "father", "brother", "sister", "son", "daughter", "husband", "wife", "grandfather",
@@ -133,6 +135,21 @@ def _normalise(tokens, vocab: dict[str, dict]) -> list[dict]:
     return items
 
 
+def _merge_greetings(items: list[dict]) -> list[dict]:
+    """GOOD followed by MORNING / AFTERNOON / EVENING / NIGHT is one greeting phrase."""
+    out: list[dict] = []
+    for it in items:
+        prev = out[-1] if out else None
+        if (prev and prev["kind"] == "word" and prev["text"].lower() == "good" and it["kind"] == "word"
+                and it["text"].lower() in DAY_PARTS):
+            out[-1] = {**prev, "kind": "phrase", "pos": "other", "text": f"Good {it['text'].lower()}.",
+                       "label": f"{prev['label']} {it['label']}", "ids": [prev["id"], it["id"]],
+                       "question": prev["question"] or it["question"], "flags": {**prev["flags"], **it["flags"]}}
+        else:
+            out.append(it)
+    return out
+
+
 def _merge_runs(items: list[dict]) -> list[dict]:
     """Merge digit runs into one number and letter runs into one name."""
     out: list[dict] = []
@@ -141,7 +158,7 @@ def _merge_runs(items: list[dict]) -> list[dict]:
         if it["kind"] == "digit" and prev and prev["kind"] == "digit" or it["kind"] == "letter" and prev and prev["kind"] == "letter":
             prev["text"] += it["text"]; prev["ids"].append(it["id"]); prev["label"] += it["label"]
         else:
-            cur = dict(it); cur["ids"] = [it["id"]]
+            cur = dict(it); cur["ids"] = it.get("ids") or [it["id"]]
             out.append(cur)
     for it in out:
         if it["kind"] == "letter":
@@ -390,7 +407,7 @@ def _finish(openers, time_txt, body, question, items) -> dict:
 # ---- public API ------------------------------------------------------------
 def assemble(tokens: list, vocab: dict[str, dict]) -> dict:
     """tokens: sign ids, or {"id", "flags"} dicts. Returns {"text","parts","method"}."""
-    items = _merge_runs(_normalise(tokens, vocab))
+    items = _merge_runs(_merge_greetings(_normalise(tokens, vocab)))
     parts: list[dict] = []
     run: list[dict] = []
 

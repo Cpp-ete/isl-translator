@@ -246,7 +246,8 @@ def _include_vocab():
              "mother": "noun", "doctor": "noun", "teacher": "noun", "bus": "noun", "car": "noun", "hospital": "noun",
              "school": "noun", "market": "noun", "happy": "adj", "sick": "adj", "slow": "adj", "red": "adj",
              "big": "adj", "good": "adj", "expensive": "adj", "yesterday": "time", "tomorrow": "time",
-             "hello": "other", "pleased": "other", "alright": "other"}
+             "hello": "other", "pleased": "other", "alright": "other", "morning": "time",
+             "afternoon": "time", "evening": "time", "night": "time"}
     v = {}
     for t, pos in words.items():
         sid = "w_" + t.replace(" ", "_").replace("(", "").replace(")", "")
@@ -320,3 +321,13 @@ def test_words_without_part_of_speech():
          "w_help": {"id": "w_help", "label": "Help", "kind": "word", "text": "help"}}
     assert assemble(["w_car", "w_red"], v)["text"] == "The car is red."
     assert assemble(["w_car", "w_help"], v)["text"] == "Car help."
+
+
+def test_good_followed_by_a_time_of_day_is_the_greeting():
+    # ISL often signs "Good morning" as GOOD + MORNING; it used to come out as "Morning, good."
+    assert S(["w_good", "w_morning"]) == "Good morning."
+    assert S(["w_good", "w_night"]) == "Good night."
+    assert S(["w_hello", "w_good", "w_evening"]) == "Hello, good evening."
+    assert S(["w_good", "w_afternoon", "w_i", "w_happy"]) == "Good afternoon. I am happy."
+    assert S(["w_morning", "w_i", "w_happy"]) == "Morning, I am happy."      # MORNING alone stays a time word
+    assert S(["w_i", "w_good"]) == "I am good."
