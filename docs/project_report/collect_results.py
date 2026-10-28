@@ -373,6 +373,10 @@ S["defects"] = [
      "Playwright (e2e_grammar, e2e_pilot)", "High",
      "Versions of one recording excluded from the novelty reference; test_live_parity.py::"
      "test_novelty_scale_ignores_the_other_version_of_the_same_recording passes; e2e_grammar 21/21, e2e_pilot 34/34"],
+    ["D17", "Greeting GOOD + MORNING (signed as two signs, or cut in two) came out as \"Morning, good.\"",
+     "Manual check of the sentence output", "Low",
+     "GOOD followed by MORNING/AFTERNOON/EVENING/NIGHT merged into one greeting; test_grammar.py::"
+     "test_good_followed_by_a_time_of_day_is_the_greeting passes"],
     ["D11", "Download scripts accepted any URL scheme (Bandit B310); 9 vulnerable transitive packages",
      "Bandit, pip-audit", "Medium", "https-only checks in the scripts; packages upgraded; Bandit and pip-audit re-scans clean"],
 ]
@@ -391,7 +395,7 @@ S["conclusion"] = [
      f"{node_t} Node tests and {e2e_n} browser checks, all passing on the final build, with {st_pct:.1f}% statement and "
      f"{br_pct:.1f}% branch coverage of the backend. Black-box techniques (equivalence partitioning, boundary values, "
      "decision tables, state transitions) designed the test cases, and property-based, security and performance tests "
-     f"added further checks. Sixteen defects are recorded; nine (D1, D8-D10, D12-D16) were found during "
+     f"added further checks. Seventeen defects are recorded; ten (D1, D8-D10, D12-D17) were found during "
      "this lab, including a floating-point boundary defect that only boundary value analysis revealed and, most "
      "importantly, a train/live mismatch found by a parity test: the model had been trained on whole recordings "
      "while the live app sends only the segmenter's cut. Fixing it raised word accuracy on held-out recording "

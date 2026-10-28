@@ -2,20 +2,20 @@
 platform win32 -- Python 3.13.6, pytest-9.1.1, pluggy-1.7.0
 rootdir: C:\isl-translator\isl-translator
 plugins: anyio-4.15.1, hypothesis-6.170.9, platformdirs-4.13.5, cov-7.1.0, html-4.2.0, metadata-3.1.1
-collected 148 items
+collected 150 items
 
 tests\test_audit.py ...                                                  [  2%]
 tests\test_dictionary.py ...                                             [  4%]
 tests\test_fetch_include.py ....                                         [  6%]
-tests\test_grammar.py .....................                              [ 20%]
+tests\test_grammar.py ......................                             [ 21%]
 tests\test_hardening.py ...............                                  [ 31%]
 tests\test_import_videos.py ..............                               [ 40%]
 tests\test_lab10.py .........................................            [ 68%]
-tests\test_lab10_properties.py ..........                                [ 75%]
-tests\test_live_parity.py ......                                         [ 79%]
+tests\test_lab10_properties.py ..........                                [ 74%]
+tests\test_live_parity.py ......                                         [ 78%]
 tests\test_pipeline.py .....                                             [ 82%]
-tests\test_regression_gate.py ......                                     [ 86%]
-tests\test_research_ctc.py ..                                            [ 87%]
+tests\test_regression_gate.py .......                                    [ 86%]
+tests\test_research_ctc.py ..                                            [ 88%]
 tests\test_robustness.py .....                                           [ 91%]
 tests\test_scenarios.py ...                                              [ 93%]
 tests\test_segment_parity.py ...                                         [ 95%]
@@ -44,11 +44,11 @@ backend\security.py        87      8     20      5    88%
 backend\segment.py         98      1     36      3    97%
 backend\seqnet.py          76      3     10      1    95%
 backend\store.py          373     44    130     20    85%
-backend\translator.py     340     12    180      9    95%
+backend\translator.py     349     11    184      8    95%
 ---------------------------------------------------------
-TOTAL                    2450    191    748     90    90%
+TOTAL                    2459    190    752     89    90%
 Coverage HTML written to dir docs/project_report/coverage_html
 Coverage JSON written to file docs/project_report/coverage.json
 - Generated html report: file:///C:/isl-translator/isl-translator/docs/project_report/pytest_report.html -
-======================= 148 passed in 141.93s (0:02:21) =======================
+======================= 150 passed in 198.17s (0:03:18) =======================
 exit 0
