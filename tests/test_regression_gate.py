@@ -115,3 +115,18 @@ def test_calibration_meets_false_reject_target():
     th = ev.calibrate(rows)
     frr = np.mean([r["probs"][0] < th["reject_prob"] or r["novelty"] > th["reject_novelty"] for r in rows])
     assert frr <= ev.FRR_CALIB + 1e-9 and th["reject_prob"] > 0
+
+
+def test_calibration_leaves_a_precision_margin():
+    # "confident" is calibrated to PRECISION_CALIB (> PRECISION_TARGET): at the bare target the report half fell below it
+    rng = np.random.default_rng(1)
+    rows = []
+    for _ in range(600):
+        p = float(rng.uniform(0.2, 1.0))
+        rows.append({"true": "a", "pred": ["a" if rng.random() < p else "b", "c"], "probs": [p, (1 - p) / 3],
+                     "novelty": float(rng.gamma(2, 0.4))})
+    th = ev.calibrate(rows)
+    sel = [r for r in rows if r["probs"][0] >= th["confident_prob"] and r["probs"][0] - r["probs"][1] >= th["confident_margin"]
+           and r["novelty"] <= th["confident_novelty"]]
+    assert ev.PRECISION_CALIB > ev.PRECISION_TARGET
+    assert len(sel) >= 10 and np.mean([r["pred"][0] == r["true"] for r in sel]) >= ev.PRECISION_CALIB

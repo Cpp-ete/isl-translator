@@ -70,8 +70,8 @@ Recalibrated for this model; calibrated on half of the held-out in-vocabulary pr
 
 | Input | Confident | Uncertain (shown with ?, not spoken) | Not understood |
 |---|---:|---:|---:|
-| In-vocabulary signs (593) | 64.1%, of which 93.7% right | 31.9%, of which 54.5% right | 4.0% (false rejects; target < 5%) |
-| Signs never trained (78) | **50.0%** (silent errors; 2.1 training: 7.7%) | 35.9% | 14.1% |
+| In-vocabulary signs (593) | 57.3%, of which 97.4% right | 38.6%, of which 55.9% right | 4.0% (false rejects; target < 5%) |
+| Signs never trained (78) | **38.5%** (silent errors; 2.1 training: 7.7%) | 47.4% | 14.1% |
 | Random hand motions (150) | 0% | 14.7% | 85.3% |
 
 The 2.2 training recognises taught signs far better and rejects random movement better, but shows a sign it was

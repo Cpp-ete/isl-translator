@@ -29,7 +29,7 @@
   "sample": 512,
   "session": 718
  },
- "train_seconds_per_fold": 317.3,
+ "train_seconds_per_fold": 353.6,
  "overall": {
   "n": 1230,
   "top1": 0.7683,
@@ -1684,7 +1684,7 @@
  "thresholds": {
   "reject_prob": 0.11,
   "reject_novelty": 1.664,
-  "confident_prob": 0.46,
+  "confident_prob": 0.6,
   "confident_margin": 0.1,
   "confident_novelty": 1.115,
   "calibrated": true
@@ -1695,14 +1695,14 @@
   "false_reject_rate": 0.0405,
   "in_vocab_states": {
    "rejected": 24,
-   "confident": 380,
-   "confident_correct": 356,
-   "uncertain": 189,
-   "uncertain_correct": 103
+   "confident": 340,
+   "confident_correct": 331,
+   "uncertain": 229,
+   "uncertain_correct": 128
   },
   "oov_states": {
-   "confident": 39,
-   "uncertain": 28,
+   "confident": 30,
+   "uncertain": 37,
    "rejected": 11
   },
   "oov_n": 78,

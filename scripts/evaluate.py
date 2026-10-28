@@ -39,7 +39,8 @@ from backend.features import parse_frames, trim  # noqa: E402
 SESSION_GAP = 30          # camera file numbers further apart than this start a new recording session
 FRR_TARGET = 0.05         # at most this share of in-vocabulary signs may be rejected ...
 FRR_CALIB = 0.04          # ... so calibrate to a little less, leaving room for the report half
-PRECISION_TARGET = 0.95   # "confident" should be right at least this often
+PRECISION_TARGET = 0.95   # "confident" should be right at least this often ...
+PRECISION_CALIB = 0.97    # ... so calibrate to a little more (at the bare target the report half fell to 93.7%)
 
 
 # ---- data ------------------------------------------------------------------------------------------------
@@ -202,7 +203,7 @@ def calibrate(rows: list[dict]) -> dict:
     for cp in np.arange(max(reject_prob, 0.05), 1.0, 0.01):
         sel = [r for r in rows if r["probs"][0] >= cp and _margin(r) >= confident_margin
                and (r["novelty"] is None or r["novelty"] <= confident_novelty)]
-        if len(sel) >= 10 and np.mean([r["pred"][0] == r["true"] for r in sel]) >= PRECISION_TARGET:
+        if len(sel) >= 10 and np.mean([r["pred"][0] == r["true"] for r in sel]) >= PRECISION_CALIB:
             confident_prob = float(round(cp, 2))
             break
     return {"reject_prob": reject_prob, "reject_novelty": round(reject_novelty, 3), "confident_prob": confident_prob,
@@ -306,6 +307,8 @@ def evaluate(samples: list[dict], k: int = 5, augment: int = 6, model_name: str 
                                    "oov": state_counts(oov_rows, config.DEFAULT_THRESHOLDS),
                                    "random": state_counts(rnd_rows, config.DEFAULT_THRESHOLDS)},
         },
+        # held-out predictions, so the cut-offs can be recalibrated without retraining (--recalibrate)
+        "_rows": {"calibration": cal, "report": rep, "oov": oov_rows, "random": rnd_rows},
     }
     return res
 
@@ -467,7 +470,27 @@ def main() -> int:
     ap.add_argument("--out-json", type=Path, default=ROOT / "reports" / "eval.json")
     ap.add_argument("--report-only", action="store_true", help="rebuild EVAL_REPORT.md from --out-json (and any "
                     "reports/compare_*.json) without training anything")
+    ap.add_argument("--recalibrate", action="store_true", help="recalibrate the thresholds from the held-out "
+                    "predictions of the last run (<out-json>_rows.json) without training anything")
     a = ap.parse_args()
+    if a.recalibrate:
+        from backend.store import Store
+
+        res = json.loads(a.out_json.read_text(encoding="utf-8"))
+        rows = json.loads(a.out_json.with_name(a.out_json.stem + "_rows.json").read_text(encoding="utf-8"))
+        th = calibrate(rows["calibration"])
+        res["thresholds"] = {**th, "calibrated": True}
+        res["threshold_report"].update({
+            "false_reject_rate": round(state_counts(rows["report"], th).get("rejected", 0) / max(1, len(rows["report"])), 4),
+            "in_vocab_states": state_counts(rows["report"], th), "oov_states": state_counts(rows["oov"], th),
+            "random_states": state_counts(rows["random"], th)})
+        a.out_json.write_text(json.dumps(res, indent=1), encoding="utf-8")
+        write_report(res, a.report, {k: v["label"] for k, v in Store(a.data_dir).vocab_map().items()})
+        print(f"thresholds: {res['thresholds']}")
+        print(f"report half: {res['threshold_report']['in_vocab_states']}")
+        if a.apply:
+            save_thresholds(res, a.data_dir)
+        return 0
     if a.report_only:
         from backend.store import Store
 
@@ -498,6 +521,8 @@ def main() -> int:
         return 0
     res = evaluate(samples, a.folds, a.augment, a.model, oov=[] if a.no_oov else None, n_random=a.random, live=a.live)
     a.out_json.parent.mkdir(parents=True, exist_ok=True)
+    rows_file = a.out_json.with_name(a.out_json.stem + "_rows.json")
+    rows_file.write_text(json.dumps(res.pop("_rows")), encoding="utf-8")
     a.out_json.write_text(json.dumps(res, indent=1), encoding="utf-8")
     if not a.fixture:
         write_report(res, a.report, names)
@@ -506,13 +531,17 @@ def main() -> int:
     print(f"top-1 {o['top1']:.3f}  top-3 {o['top3']:.3f}  macro-F1 {o['macro_f1']:.3f}  ({res['split']} split, {o['n']} held-out clips)")
     print(f"thresholds: {res['thresholds']}")
     if a.apply and not a.fixture:
-        from backend.store import Store
-
-        th = {**res["thresholds"], "calibrated_on": f"{res['date']}, {res['split']} split, {res['threshold_report']['calibration_rows']} clips"}
-        p = Store(a.data_dir).models_dir / "thresholds.json"
-        p.write_text(json.dumps(th, indent=1), encoding="utf-8")
-        print(f"Saved thresholds to {p} - the app uses them from the next prediction on.")
+        save_thresholds(res, a.data_dir)
     return 0
+
+
+def save_thresholds(res: dict, data_dir: Path | None) -> None:
+    from backend.store import Store
+
+    th = {**res["thresholds"], "calibrated_on": f"{res['date']}, {res['split']} split, {res['threshold_report']['calibration_rows']} clips"}
+    p = Store(data_dir).models_dir / "thresholds.json"
+    p.write_text(json.dumps(th, indent=1), encoding="utf-8")
+    print(f"Saved thresholds to {p} - the app uses them from the next prediction on.")
 
 
 if __name__ == "__main__":

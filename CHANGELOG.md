@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased - stricter "confident" cut-off
+- Calibration now leaves a precision margin: "confident" is set where it is right at least 97% of the time (was 95%,
+  which the report half fell below: 93.7%). `scripts/evaluate.py` `PRECISION_CALIB`; test_regression_gate.py checks it.
+- Result (held-out, as the app is used): confident in-vocabulary answers right 93.7% -> 97.4%, confident share
+  64.1% -> 57.3%, uncertain 31.9% -> 38.6%; false rejects unchanged at 4.0%. Never-trained signs shown confident
+  39/78 -> 30/78 (50.0% -> 38.5%). Confident threshold 0.46 -> 0.60.
+- Tooling: `evaluate.py` saves the held-out predictions (`<out-json>_rows.json`); `--recalibrate` changes the
+  thresholds from them without retraining.
+
 ## 2.2.1 - 2026-10-28: more clips for the weakest signs
 - Data: 100 more INCLUDE clips (`scripts/fetch_include_subset.py`, only clips not imported before) for Good, Fast,
   Old, Healthy, How are you, Good morning, Good evening, It (now 21 each), Minute and Morning (14 each); 1,312

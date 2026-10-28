@@ -10,13 +10,16 @@ for those things.
   recognises only the signs it was trained on (106 in the current model: 71 words/phrases, 35 letters/digits for
   fingerspelling). Any other sign is either rejected ("not understood"), shown as uncertain, or - the dangerous
   case - mistaken for a known sign. Measured on 7 signs left out of training (EVAL_REPORT.md): 14.1% rejected,
-  35.9% shown as uncertain and **50.0% shown as a confident wrong word** - higher than release 2.1 (7.7%, same test), the
+  47.4% shown as uncertain and **38.5% shown as a confident wrong word** - higher than release 2.1 (7.7%, same test), the
   price of the better live recognition in 2.2 (reports/audit/AUDIT.md). Keep a human in the loop.
 - **Accuracy on new signers.** 62.1% top-1 for word signs when whole recording sessions are held out and the
   input is exactly what the live app sends (the best available proxy
   for a new signer; neither dataset says who signed). Some signs are much weaker than others (EVAL_REPORT.md).
 - **Signs made low.** The app only cuts a sign while a hand is above the raise line (shoulders + 0.6 shoulder
-  widths); 5.7% of the dataset's word clips never cross it (often Sunday, It, Today) and are not recognised live.
+  widths); 5.8% of the dataset's word clips (44 of 752) never cross it (often Sunday, It, Today) and are not
+  recognised live. A higher default was measured and rejected (2026-10-28, all 752 clips, current model): it cuts
+  more clips but differently from how the model was trained, so fewer are recognised - right and confident 94.1% at
+  0.6, 92.3% at 0.8, 91.4% at 1.0, 87.6% at 1.2, 70.2% at 1.5. Raise the setting only for a signer who signs low.
 - **Sentences.** English is built by rules from the recognised signs (possessives, articles, tense from time
   signs, "go to <place>", questions from raised brows). Only short, simple sentences come out right; a misread sign
   makes a wrong sentence. There are no verb signs in the current vocabulary yet.
