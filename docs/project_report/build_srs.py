@@ -506,7 +506,8 @@ table(["ID", "Attribute", "Requirement", "Measured / verified"], [
     ["NFR-1", "Accuracy", "Word signs on held-out recording sessions, as the app is used: report honestly",
      f"{100 * sess['top1']:.1f}% top-1, {100 * sess['top3']:.1f}% top-3"],
     ["NFR-2", "Reliability / safety", "Real signs wrongly rejected < 5%; confident answers mostly right",
-     f"{100 * EV['threshold_report']['false_reject_rate']:.1f}% rejected (target < 5% narrowly missed); confident right "
+     f"{100 * EV['threshold_report']['false_reject_rate']:.1f}% rejected (target < 5% "
+     f"{'met' if EV['threshold_report']['false_reject_rate'] < 0.05 else 'narrowly missed'}); confident right "
      f"{100 * EV['threshold_report']['in_vocab_states']['confident_correct'] / EV['threshold_report']['in_vocab_states']['confident']:.1f}%"],
     ["NFR-3", "Robustness", "No input causes a server error (500)", "Fuzz test: test_hardening.py::test_fuzz_predict_and_samples_never_500"],
     ["NFR-4", "Availability", "Works offline after the first load (installable web app); data backed up daily",

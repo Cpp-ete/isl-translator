@@ -102,13 +102,13 @@ def f3(x):
     return "n/a" if x is None else f"{x:.2f}"
 
 R = {"sections": {}, "cover": {"members": [["Chaitanya Goel", "2427030330"], ["Shruya Singh", "2427030357"],
-                                       ["Vaibhav Singh", "2427030499"]], "date": "27 October 2026"}}
+                                       ["Vaibhav Singh", "2427030499"]], "date": "28 October 2026"}}
 S = R["sections"]
 S["aim"] = ("To plan, design and execute systematic software tests (black-box and white-box) on the Indian Sign "
             "Language (ISL) Translator developed in Lab 1, using automated testing tools, and to record the defects "
             "found, the quality analysis and the results.")
 S["sut"] = [
-    "ISL Translator (Lab 1), version 2.2.0: a limited-vocabulary ISL word and sentence translator. Hand and body "
+    "ISL Translator (Lab 1), version 2.2.1: a limited-vocabulary ISL word and sentence translator. Hand and body "
     "landmarks are extracted in the browser with MediaPipe; a FastAPI backend normalises each signed segment and "
     "classifies it with a temporal 1D convolutional network (selected by the trainer over SVM and logistic regression); "
     "a rule-based grammar layer turns the recognised sign sequence into an English sentence, which can be spoken. "

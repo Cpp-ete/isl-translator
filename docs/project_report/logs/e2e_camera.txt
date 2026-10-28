@@ -1,12 +1,12 @@
-PASS start #1: camera live and frames flow  [frames 43]
+PASS start #1: camera live and frames flow  [frames 44]
 PASS stop #1: tracks ended, video released, loop stopped
-PASS start #2: camera live and frames flow  [frames 43]
+PASS start #2: camera live and frames flow  [frames 40]
 PASS stop #2: tracks ended, video released, loop stopped
 PASS start #3: camera live and frames flow  [frames 42]
 PASS stop #3: tracks ended, video released, loop stopped
-PASS start #4: camera live and frames flow  [frames 43]
+PASS start #4: camera live and frames flow  [frames 42]
 PASS stop #4: tracks ended, video released, loop stopped
-PASS rapid stop/start leaves a single loop  [60 vs 60]
+PASS rapid stop/start leaves a single loop  [61 vs 60]
 PASS app: 4 x start/stop all work  [[('on', 'Camera: on', True), ('off', 'Camera: off', True)]]
 PASS app: models loaded once, not on every restart  [1]
 PASS app: no camera error shown

@@ -2,7 +2,7 @@
  "sections": {
   "aim": "To plan, design and execute systematic software tests (black-box and white-box) on the Indian Sign Language (ISL) Translator developed in Lab 1, using automated testing tools, and to record the defects found, the quality analysis and the results.",
   "sut": [
-   "ISL Translator (Lab 1), version 2.2.0: a limited-vocabulary ISL word and sentence translator. Hand and body landmarks are extracted in the browser with MediaPipe; a FastAPI backend normalises each signed segment and classifies it with a temporal 1D convolutional network (selected by the trainer over SVM and logistic regression); a rule-based grammar layer turns the recognised sign sequence into an English sentence, which can be spoken. Release 2.2 fixed poor live recognition found during this lab: the model is now trained on exactly the frames the live app sends.",
+   "ISL Translator (Lab 1), version 2.2.1: a limited-vocabulary ISL word and sentence translator. Hand and body landmarks are extracted in the browser with MediaPipe; a FastAPI backend normalises each signed segment and classifies it with a temporal 1D convolutional network (selected by the trainer over SVM and logistic regression); a rule-based grammar layer turns the recognised sign sequence into an English sentence, which can be spoken. Release 2.2 fixed poor live recognition found during this lab: the model is now trained on exactly the frames the live app sends.",
    "The model knows 106 signs: 71 words and phrases (greetings, pronouns, days and time, 33 adjectives from the INCLUDE dataset) in Words & sentences mode, and letters A-Z and digits 1-9 in a separate Fingerspell mode. Signs are made one at a time; natural continuous signing is not supported."
   ],
   "objectives": [
@@ -802,7 +802,7 @@
   "quality": [
    [
     "Word signs, held-out recording sessions, input as the live app sends it (evaluate.py --live)",
-    "before (2.1 training): 51.8% top-1, 71.4% top-3, macro-F1 0.508; after (2.2): 63.3% top-1, 82.0% top-3, macro-F1 0.644 (618 clips)"
+    "before (2.1 training): 51.8% top-1, 71.4% top-3, macro-F1 0.508; after (2.2): 62.1% top-1, 82.6% top-3, macro-F1 0.651 (718 clips)"
    ],
    [
     "Letters/digits photos held out per photo (optimistic)",
@@ -810,15 +810,15 @@
    ],
    [
     "Confidence states (recalibrated thresholds)",
-    "5.5% of real signs rejected; confident answers right 98.0%; unknown signs shown as confident 34/78 (2.1: 6/78)"
+    "4.0% of real signs rejected; confident answers right 93.7%; unknown signs shown as confident 39/78 (2.1: 6/78)"
    ],
    [
     "In-app cross-validation, grouped by recording (optimistic)",
-    "93.8% accuracy, macro-F1 0.934 (106 signs, model CNN)"
+    "94.3% accuracy, macro-F1 0.937 (106 signs, model CNN)"
    ],
    [
     "Most confused (held-out sessions)",
-    "How are you → Healthy, Tuesday → Friday, Minute → Fast, Thursday → Yesterday, Hour → Time, Morning → Old, Night → Morning, Good morning → Good, Afternoon → Good afternoon, Sunday → Friday, Year → Mont"
+    "Good → Good morning, Good morning → Good, Good → Good evening, Night → Morning, Healthy → How are you, Minute → Fast, Second → Quiet, Good evening → Good, Evening → Good evening, Morning → Old, Fast →"
    ]
   ],
   "models": [
@@ -848,38 +848,38 @@
    ],
    [
     "1D-CNN + v2 features (final)",
-    "63.3%",
-    "82.0%",
-    "0.644"
+    "62.1%",
+    "82.6%",
+    "0.651"
    ]
   ],
   "demo": [
    [
     "Hello",
     "0.78",
-    "0.86",
-    "+0.07",
+    "0.82",
+    "+0.04",
     "Yes"
    ],
    [
     "How are you",
     "0.45",
-    "0.50",
-    "+0.05",
-    "No"
+    "0.85",
+    "+0.40",
+    "Yes"
    ],
    [
     "Pleased",
     "0.77",
-    "0.81",
-    "+0.05",
+    "0.92",
+    "+0.15",
     "Yes"
    ],
    [
     "Thank you",
     "0.69",
-    "0.80",
-    "+0.11",
+    "0.83",
+    "+0.14",
     "Yes"
    ],
    [
@@ -892,30 +892,30 @@
    [
     "We",
     "0.50",
-    "0.82",
-    "+0.32",
-    "Yes"
+    "0.67",
+    "+0.17",
+    "No"
    ],
    [
     "They",
     "0.64",
-    "0.83",
-    "+0.20",
-    "Yes"
+    "0.75",
+    "+0.11",
+    "No"
    ],
    [
     "Afternoon",
     "0.67",
-    "0.70",
-    "+0.03",
+    "0.59",
+    "-0.07",
     "No"
    ],
    [
     "Wednesday",
     "0.60",
-    "0.80",
-    "+0.20",
-    "Yes"
+    "0.78",
+    "+0.18",
+    "No"
    ]
   ],
   "quality_note": "A change was kept only if held-out top-1 and macro-F1 improved and no demo word got worse. Alright was in the out-of-vocabulary test set (n/a). The trade-off is in section 9.",
@@ -1061,12 +1061,12 @@
    }
   ],
   "conclusion": [
-   "The ISL Translator was tested at unit, API, browser and non-functional levels with automated tools: 148 pytest tests, 47 Node tests and 96 browser checks, all passing on the final build, with 92.2% statement and 84.2% branch coverage of the backend. Black-box techniques (equivalence partitioning, boundary values, decision tables, state transitions) designed the test cases, and property-based, security and performance tests added further checks. Sixteen defects are recorded; nine (D1, D8-D10, D12-D16) were found during this lab, including a floating-point boundary defect that only boundary value analysis revealed and, most importantly, a train/live mismatch found by a parity test: the model had been trained on whole recordings while the live app sends only the segmenter's cut. Fixing it raised word accuracy on held-out recording sessions from 51.8% to 63.3%.",
-   "The load test shows no errors and a 95th-percentile latency of 319 ms with five concurrent clients. Static analysis ends with Ruff clean, no High or Medium Bandit findings and no known vulnerable dependencies. Recognition is the weak point: 63.3% top-1 on held-out recording sessions, so the tool is a limited-vocabulary prototype, not a full ISL translator."
+   "The ISL Translator was tested at unit, API, browser and non-functional levels with automated tools: 148 pytest tests, 47 Node tests and 96 browser checks, all passing on the final build, with 92.2% statement and 84.2% branch coverage of the backend. Black-box techniques (equivalence partitioning, boundary values, decision tables, state transitions) designed the test cases, and property-based, security and performance tests added further checks. Sixteen defects are recorded; nine (D1, D8-D10, D12-D16) were found during this lab, including a floating-point boundary defect that only boundary value analysis revealed and, most importantly, a train/live mismatch found by a parity test: the model had been trained on whole recordings while the live app sends only the segmenter's cut. Fixing it raised word accuracy on held-out recording sessions from 51.8% to 62.1%.",
+   "The load test shows no errors and a 95th-percentile latency of 319 ms with five concurrent clients. Static analysis ends with Ruff clean, no High or Medium Bandit findings and no known vulnerable dependencies. Recognition is the weak point: 62.1% top-1 on held-out recording sessions, so the tool is a limited-vocabulary prototype, not a full ISL translator."
   ],
   "limitations": [
    "Real webcam and phone behaviour was not tested; browser tests use a simulated camera fed with landmark data.",
-   "Accuracy on new signers is limited (63.3% top-1 on held-out sessions) and the vocabulary is small (71 word signs, no verbs); natural continuous signing is not supported.",
+   "Accuracy on new signers is limited (62.1% top-1 on held-out sessions) and the vocabulary is small (71 word signs, no verbs); natural continuous signing is not supported.",
    "The screenshot of Fig 4 replays recordings that are also in the training data, so it shows the pipeline working, not accuracy.",
    "The signs come from public datasets with an unknown number of signers; no validation by ISL experts was done.",
    "Docker deployment, hosted HTTPS deployment, iOS/Safari and Firefox were not tested. SonarCloud, BrowserStack and similar account-based platforms were not used."
@@ -1099,7 +1099,7 @@
     "2427030499"
    ]
   ],
-  "date": "27 October 2026"
+  "date": "28 October 2026"
  },
  "raw": {
   "pytest": [
