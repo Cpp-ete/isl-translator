@@ -24,5 +24,5 @@ videos go to `Videos\Captures`) or OBS Studio.
 | 8 | Run `.venv\Scripts\python tests\webcam_check.py` and show the results table | "Measured on my camera: X of 30 recognised." |
 
 ## Honest notes for the voice-over
-- Say the measured figure: 63.3% of word signs right first time on recording sessions the model never saw.
+- Say the measured figure: 62.1% of word signs right first time on recording sessions the model never saw.
 - If a sign is not recognised, say so and repeat it - that is the real behaviour.

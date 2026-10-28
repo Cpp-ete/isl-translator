@@ -1,16 +1,16 @@
 {
  "model": "cnn",
- "cv_accuracy": 0.9376097052032758,
- "macro_f1": 0.9337028328757687,
+ "cv_accuracy": 0.9428490637174815,
+ "macro_f1": 0.9365455987144524,
  "cv_accuracy_by_model": {
-  "svm": 0.8117182618785517,
-  "logreg": 0.783802697340676,
-  "cnn": 0.9376097052032758
+  "svm": 0.874987781548043,
+  "logreg": 0.8368697024283299,
+  "cnn": 0.9428490637174815
  },
- "n_samples": 1212,
- "n_training_clips": 1827,
+ "n_samples": 1312,
+ "n_training_clips": 2020,
  "n_signs": 106,
- "seconds": 2572.8,
+ "seconds": 2330.5,
  "feature_set": "v2",
  "train_view": "both",
  "spell_without_pose": true

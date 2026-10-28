@@ -9,10 +9,10 @@ for those things.
 - **Limited vocabulary.** It is a limited-vocabulary word and sentence translator, not a full ISL translator. It
   recognises only the signs it was trained on (106 in the current model: 71 words/phrases, 35 letters/digits for
   fingerspelling). Any other sign is either rejected ("not understood"), shown as uncertain, or - the dangerous
-  case - mistaken for a known sign. Measured on 7 signs left out of training (EVAL_REPORT.md): 20.5% rejected,
-  35.9% shown as uncertain and **43.6% shown as a confident wrong word** - higher than release 2.1 (7.7%, same test), the
+  case - mistaken for a known sign. Measured on 7 signs left out of training (EVAL_REPORT.md): 14.1% rejected,
+  35.9% shown as uncertain and **50.0% shown as a confident wrong word** - higher than release 2.1 (7.7%, same test), the
   price of the better live recognition in 2.2 (reports/audit/AUDIT.md). Keep a human in the loop.
-- **Accuracy on new signers.** 63.3% top-1 for word signs when whole recording sessions are held out and the
+- **Accuracy on new signers.** 62.1% top-1 for word signs when whole recording sessions are held out and the
   input is exactly what the live app sends (the best available proxy
   for a new signer; neither dataset says who signed). Some signs are much weaker than others (EVAL_REPORT.md).
 - **Signs made low.** The app only cuts a sign while a hand is above the raise line (shoulders + 0.6 shoulder

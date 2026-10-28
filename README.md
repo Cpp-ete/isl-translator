@@ -10,7 +10,7 @@ or a small server; video never leaves the browser.
 and phrases (greetings, pronouns, days and time words, 33 adjectives) in **Words & sentences** mode, and letters
 A-Z and digits 1-9 in a separate **Fingerspell** mode. It does not understand natural continuous signing: you sign
 one taught word at a time, lowering your hands (or pausing) between words. On recording sessions it never saw, fed
-exactly what the live app sends, it gets **63.3%** of word signs right first time (82.0% in its top three), so it
+exactly what the live app sends, it gets **62.1%** of word signs right first time (82.6% in its top three), so it
 makes mistakes and must not be used for medical, legal, exam, emergency or money matters. See [LIMITATIONS.md](LIMITATIONS.md).
 
 > Assistive aid. Not a replacement for a qualified interpreter. Recognises only the signs it has been taught.

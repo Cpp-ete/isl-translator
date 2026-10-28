@@ -57,7 +57,7 @@ RANDOM_SEED = 7
 USE_CNN = _env("ISL_USE_CNN", "1") != "0"
 CNN_EPOCHS = _int("ISL_CNN_EPOCHS", 25)
 
-VERSION = "2.2.0"
+VERSION = "2.2.1"
 MODEL_FILES = ("hand_landmarker.task", "pose_landmarker_lite.task", "face_landmarker.task")
 
 # Treat left-dominant signing as its mirror image (left-handed signers).

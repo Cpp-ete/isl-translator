@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.2.1 - 2026-10-28: more clips for the weakest signs
+- Data: 100 more INCLUDE clips (`scripts/fetch_include_subset.py`, only clips not imported before) for Good, Fast,
+  Old, Healthy, How are you, Good morning, Good evening, It (now 21 each), Minute and Morning (14 each); 1,312
+  recordings, 106 signs. Model retrained (in-app grouped cross-validation 93.8% -> 94.3%), thresholds recalibrated.
+- Held-out sessions, as the app is used (F1): Healthy 0.38 -> 0.81, How are you 0.50 -> 0.85, Fast 0.29 -> 0.54,
+  Old 0.38 -> 0.53, Thursday 0.42 -> 0.63; worse: Good morning 0.67 -> 0.50, Good evening 0.58 -> 0.41, It
+  0.67 -> 0.53, Night 0.55 -> 0.35. Word signs: macro-F1 0.644 -> 0.651, top-3 82.0% -> 82.6%, top-1 63.3% -> 62.1%
+  (test set now has 100 more clips of the hardest signs). False rejects 5.5% -> 4.0% (target < 5% now met);
+  confident answers right 98.0% -> 93.7%; never-trained signs shown confident 34/78 -> 39/78.
+- Not improved: Sunday, Second, Tomorrow, Tuesday (INCLUDE has only 2-3 more clips of each; record them in the
+  app). Good vs Good morning / Good evening stays ambiguous: the phrases begin with the sign GOOD.
+
 ## 2.2.0 - 2026-10-27: live-recognition audit
 - Fix (main cause of poor live recognition): word signs were trained on whole recordings, but the live app sends
   only what the browser segmenter cuts (a median 52% of the clip). Training now uses the whole clip and the live
