@@ -4,11 +4,11 @@
   <p><b>Assistive Indian Sign Language (ISL) to English Word & Sentence Translator</b></p>
 
   <p>
-    <img src="https://shields.io" alt="Python" />
-    <img src="https://shields.io" alt="FastAPI" />
-    <img src="https://shields.io" alt="MediaPipe" />
-    <img src="https://shields.io" alt="1D-CNN" />
-    <img src="https://shields.io" alt="CI/CD" />
+    <img src="https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python" />
+    <img src="https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white" alt="FastAPI" />
+    <img src="https://img.shields.io/badge/MediaPipe-0097A7?style=for-the-badge&logo=google&logoColor=white" alt="MediaPipe" />
+    <img src="https://img.shields.io/badge/1D--CNN-FF6F00?style=for-the-badge&logo=tensorflow&logoColor=white" alt="1D-CNN" />
+    <img src="https://img.shields.io/badge/CI%2FCD-GitHub_Actions-2088FF?style=for-the-badge&logo=githubactions&logoColor=white" alt="CI/CD" />
   </p>
 
 </div>
