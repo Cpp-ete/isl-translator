@@ -1,3 +1,18 @@
+<div align="center">
+
+  <h1>🤟 ISL-Translator</h1>
+  <p><b>Assistive Indian Sign Language (ISL) to English Word & Sentence Translator</b></p>
+
+  <p>
+    <img src="https://shields.io" alt="Python" />
+    <img src="https://shields.io" alt="FastAPI" />
+    <img src="https://shields.io" alt="MediaPipe" />
+    <img src="https://shields.io" alt="1D-CNN" />
+    <img src="https://shields.io" alt="CI/CD" />
+  </p>
+
+</div>
+
 # ISL Translator - an assistive Indian Sign Language aid
 
 **What it is:** a **limited-vocabulary ISL word and sentence translator**. A web app watches a signer through a
@@ -212,7 +227,7 @@ GitHub Actions runs all of these on every push (`.github/workflows/tests.yml`).
 
 ```
 camera -> MediaPipe hands + pose (in the browser) -> segmenter (hands up = sign, hands down/still = end)
-       -> landmark sequence -> server: normalise, resample to 24 steps -> SVM classifier (+ novelty score)
+       -> landmark sequence -> server: normalise, resample to 24 steps -> temporal 1D-CNN classifier (+ novelty score)
        -> confident / uncertain / not understood -> ISL grammar rules -> English text (+ speech)
 ```
 Only a small classifier on landmark trajectories is trained; MediaPipe does the visual work. Every recording
